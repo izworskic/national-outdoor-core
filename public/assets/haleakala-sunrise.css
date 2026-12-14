@@ -52,3 +52,6 @@ body[data-mode="planned"] main.wrap>.release-section,body[data-mode="planned"] m
   .haleakala .facts{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (prefers-reduced-motion:reduce){.week-days{scroll-behavior:auto}}
+.fresh-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;margin-top:12px}.fresh-row .fresh{margin:0}.fresh-row .refresh{padding:7px 12px;font-size:13px}
+.haleakala .live-card .status{font-size:13px;letter-spacing:.06em}
+@media(max-width:560px){.haleakala .lede{font-size:16px}.haleakala .live-card .headline{font-size:15px;margin:4px 0 0}.haleakala h1{font-size:28px;margin:4px 0 8px}.week-label{margin-bottom:6px}.haleakala .live-card{padding:14px}}

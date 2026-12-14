@@ -186,8 +186,16 @@
     const state=decision.state||'UNCERTAIN';
     const card=$('.live-card');
     if(card) card.dataset.state=stateClass(state);
-    status.textContent=state==='OUTLOOK'?'OUTLOOK':state==='TOO_FAR'?'TOO EARLY':state;
+    status.textContent=state==='OUTLOOK'?'FORECAST LEAN':state==='TOO_FAR'?'TOO EARLY':state;
     headline.textContent=decision.headline||'The evidence engine is abstaining.';
+    // Evening before: the call waits for summit sensors, so lead with the forecast lean and say when the call firms up.
+    const sr=Date.parse(d.astronomy?.sunriseIso||''),win=decision.observationDecisionWindowHours;
+    if(d.mode!=='planned'&&state==='UNCERTAIN'&&decision.observationUsedForDecision===false&&decision.outlook){
+      setText('#livePlain',LEAN[decision.outlook.lean]||PLAIN.UNCERTAIN);
+      status.textContent=Number.isFinite(sr)&&win?`FORECAST LEAN · FULL CALL FROM ${fmtClock(new Date(sr-win*3600000).toISOString()).toUpperCase()}`:'FORECAST LEAN';
+      headline.textContent=decision.outlook.headline;
+      if(card) card.dataset.state=decision.outlook.lean==='cloudier'?'stop':decision.outlook.lean==='toss-up'||decision.outlook.lean==='unknown'?'verify':'go';
+    }
     const rows=d.mode==='planned'
       ?[['Sunrise',d.astronomy?.sunriseIso?fmtHst(d.astronomy.sunriseIso).replace(/^[A-Za-z]+,\s*/,''):'Unavailable'],
         ...(d.decision?.outlook?[['Air at the summit',d.summary?.summitMoisture||'Unknown'],['Wind',d.summary?.wind||'Unavailable'],['Forecast temperature',d.summary?.temperature||'Unavailable']]:[]),

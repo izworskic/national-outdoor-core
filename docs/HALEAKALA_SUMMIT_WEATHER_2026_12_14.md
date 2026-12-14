@@ -50,5 +50,23 @@ instance). No Vercel build from the data (release asset). Preview builds off via
 
 ## Evidence and scores
 
-Before/after renders at 390 and 1366 px: Haleakala sunrise browser QA workflow on the PR (artifact and SHOT log lines).
-Scores are recorded on the PR after the renders are inspected.
+Before/after renders at 390 and 1366 px: Haleakala sunrise browser QA workflow on the PR (artifact and SHOT log lines),
+inspected Dec 14 2026 at 01:25 UTC (evening before a sunrise, Haleakalā time).
+
+Same-agent three-hat scores (EVS = .25U + .20D + .20V + .15I + .10C + .10R):
+
+| | Utility | Decision | Visual | Interaction | Communication | Return | EVS |
+|---|---|---|---|---|---|---|---|
+| Before (main) | 80 | 74 | 72 | 74 | 72 | 78 | 75.3 |
+| After | 90 | 90 | 85 | 88 | 86 | 86 | 87.9 |
+
+Before: the first screen led with "Not enough evidence to call it" the evening before, sunrise and wind were small facts,
+mornings were a drop-down, the page ran long with three overlapping evidence sections, and the monthly base rate was
+missing in production. After: summit numbers and the reservation line fit the first screen at 390x844 (bottom at 802 px)
+and 1366x900 (809 px); the evening before leads with the forecast lean and says when the full call starts; seven
+mornings compare at a glance; A-B-A and keyboard selection pass; API down and no-JavaScript states are plain.
+
+Below 90. Thinnest: Visual 85 (no photograph of the place; the card grid is close to the other breakout pages) and
+Communication 86 (phone page still about 9,900 px, mostly FAQ and plan sections). Next lifts: a rights-cleared NPS
+photograph of the summit at sunrise (public domain, needs a CI fetch because nps.gov and Commons are blocked from
+agent sessions), and folding the FAQ behind the plan sections on phones.

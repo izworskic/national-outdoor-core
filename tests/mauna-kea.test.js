@@ -360,6 +360,16 @@ test('the week strip lists seven evenings and the best one prefers a dark sky ov
   assert.equal(m.bestOfWeek([{ date: 'x', state: 'NO_GO', stars: 'NO_GO', moon: 'DARK' }]), null);
 });
 
+test('the week strip keeps tonight\'s official road closure when a later evening is selected', async () => {
+  const m = await load();
+  const now = Date.parse('2026-12-26T22:00:00Z');
+  const deps = { road: async () => ({ ok: true, status: 'Closed (ice)', open: false, closed: true }), forecast: async () => null, gfs: async () => hourly('2026-12-26T00:00:00Z', 24 * 9) };
+  const later = await m.buildMaunaKea('2026-12-28', now, deps);
+  assert.equal(later.week[0].date, later.today);
+  assert.equal(later.week[0].state, 'NO_GO', 'tonight stays NO_GO in the strip');
+  assert.notEqual(later.weekBest?.date, later.today, 'a closed tonight is never the best evening');
+});
+
 test('windChillF matches the NWS table', async () => {
   const m = await load();
   assert.equal(m.windChillF(0, 25), 19);   // 32 °F, 25 mph

@@ -68,7 +68,8 @@
     const b = p.beach;
     $('.live-card').setAttribute('data-state', CARD[p.state] || 'verify');
     $('#bdHeadline').textContent = p.text;
-    $('#bdPlain').textContent = b ? `${b.say} ${b.note}` : 'Turn off a filter to see more beaches.';
+    $('#bdPlain').textContent = (b ? `${b.say} ${b.note}` : 'Turn off a filter to see more beaches.')
+      + (day.nwsCovered ? '' : ' No NWS surf forecast covers this date yet, so these calls use the wave model and wind only.');
     $('#bdFacts').innerHTML = b ? [
       ['Coast', `${b.coastName}: ${STATE_WORD[b.state]}`],
       ['Beach', b.shelterWord],
@@ -133,7 +134,6 @@
     $('#bdHeadline').textContent = day.headline;
     $('#bdPlain').textContent = day.nwsCovered ? 'NWS forecast, alerts, wave model and wind, calmest coast first.' : 'An NWS surf forecast could not be matched to this date. Ratings use the available model and wind data; check the official surf forecast before choosing a beach.';
     renderBeaches();
-    if (!day.nwsCovered) $('#bdPlain').textContent += ' No NWS surf forecast covers this date yet, so these calls use the wave model and wind only.';
     $('#bdCoasts').innerHTML = day.coasts.map((c) => coastCard(c, day.nwsCovered)).join('');
     const HC = window.HawaiiCharts;
     if (HC && $('#bdRuler')) {

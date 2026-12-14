@@ -62,3 +62,12 @@ test('page: title and description fit search limits, answer and beach list come 
   assert.ok(order.every((n, i) => n > 0 && (i === 0 || n > order[i - 1])), order.join(','));
   assert.ok(src.indexOf('big-island-beaches.js') < src.indexOf('assets/big-island-beach-day.js'));
 });
+
+test('page: the beach list is in the HTML for visitors without scripts, with directions links', () => {
+  const html = fs.readFileSync(path.join(__dirname, '../public/national-tools/big-island-beach-day/index.html'), 'utf8');
+  const list = /<ol id="bdBeaches"[^>]*>([\s\S]*?)<\/ol>/.exec(html)[1];
+  assert.equal((list.match(/class="bd-beach"/g) || []).length, 16);
+  assert.equal((list.match(/google\.com\/maps\/search/g) || []).length, 16);
+  assert.ok(!/Calm|Rough/.test(list), 'no stale calls in the static list');
+  assert.match(html, /<noscript><p class="bd-mapnote">Today/);
+});

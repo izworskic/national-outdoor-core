@@ -269,3 +269,12 @@ test('wind comes from the NWS hourly forecast, not Open-Meteo', async () => {
   assert.equal(rows[1].mph, 0);
   for (const c of E.COASTS) assert.ok(Array.isArray(c.windPoint), c.id);
 });
+
+test('windDay: afternoon NWS rows (forward only) still count when fewer than six daytime hours remain', () => {
+  const kohala = E.COASTS.find((c) => c.id === 'kohala');
+  const ymd = '2026-12-14';
+  const rows = [13, 14, 15, 16, 17].map((h) => ({ ms: Date.parse(`${ymd}T00:00:00Z`) + (h + 10) * 3600000, mph: 20, dir: 265 }));
+  const now = Date.parse(`${ymd}T23:10:00Z`); // 1:10 pm HST
+  assert.equal(E.windDay(kohala, rows, ymd), null, 'with no clock the six-hour rule still applies');
+  assert.equal(E.windDay(kohala, rows, ymd, now).onshoreMph, 20);
+});

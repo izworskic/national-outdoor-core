@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import fs from 'node:fs';
 import access from '../public/assets/south-kona-access.js';
+import beaches from '../public/assets/big-island-beaches.js';
 import dayTools from '../public/assets/hawaii-day-tools.js';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -9,6 +10,10 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..');
 const out = path.join(root, 'public', 'national-tools', 'big-island-beach-day', 'index.html');
 fs.mkdirSync(path.dirname(out), { recursive: true });
+
+const escHtml = (v) => String(v).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+// Static beach list: stays when scripts do not run or fail to load; the live ranking replaces it.
+const staticBeaches = beaches.BEACHES.map((b) => `<li id="bd-${b.id}" class="bd-beach" data-call="NO_DATA"><div class="bd-beach-body"><div class="bd-beach-top"><h3>${escHtml(b.name)}</h3></div><p class="bd-tags">${escHtml(b.area)} &middot; ${b.shelter === 'sheltered' ? 'Sheltered' : b.shelter === 'partial' ? 'Partly sheltered' : 'Open to swell'}${b.lifeguard ? ' &middot; Lifeguard tower' : ''}</p><p class="bd-note">${escHtml(b.note)}</p><p class="bd-links"><a href="https://www.google.com/maps/search/?api=1&amp;query=${b.lat},${b.lon}" target="_blank" rel="noopener">Directions</a></p></div></li>`).join('');
 
 const canonical = 'https://chrisizworski.com/national-tools/big-island-beach-day/';
 const title = 'Big Island Beaches Today: Where to Swim | Chris Izworski';
@@ -84,7 +89,8 @@ const html = `<!doctype html>
 <button type="button" class="bd-filter" data-filter="snorkel" aria-pressed="false">Snorkeling too</button>
 <label class="bd-base">Staying in <select id="bdBase"><option value="">Anywhere</option></select></label>
 </div>
-<div class="bd-split"><div id="bdMap" class="bd-map" role="img" aria-label="Map of Big Island swim beaches colored by today&#8217;s call"></div><ol id="bdBeaches" class="bd-list"></ol></div>
+<div class="bd-split"><div id="bdMap" class="bd-map" role="img" aria-label="Map of Big Island swim beaches colored by today&#8217;s call"></div><ol id="bdBeaches" class="bd-list">${staticBeaches}</ol></div>
+<noscript><p class="bd-mapnote">Today&#8217;s calls need JavaScript. The beaches above are listed without a call; check the <a href="https://www.weather.gov/hfo/">official Honolulu surf forecast</a> before you swim.</p></noscript>
 <p class="bd-mapnote">Distances are straight-line miles, not driving. Lifeguard towers are staffed 9:30 a.m. to 4:45 p.m. when the county has staff; some towers go unstaffed on short-staffed days.</p>
 </section>
 

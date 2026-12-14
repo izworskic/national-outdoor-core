@@ -75,3 +75,4 @@ body[data-mode="planned"] main.wrap>.release-section,body[data-mode="planned"] m
 }
 .hero-credit{display:none}
 @media(max-width:720px){.hero-credit{display:block;margin:8px 0 0;font-size:11px;color:#c9d3da}}
+@media(max-width:640px){.haleakala .crumbs{display:none}}

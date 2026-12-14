@@ -11,3 +11,43 @@
 .kv-miss{display:grid;gap:8px;padding:0;list-style:none;max-width:780px}.kv-miss li{border-top:1px solid #e2e6e3;padding:9px 0;font-size:15px}
 .kv-stats{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 14px}.kv-stats div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-width:130px}.kv-stats b{display:block;font-size:22px}.kv-stats span{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
 @media(max-width:820px){.kv-grid{grid-template-columns:1fr}}
+/* First screen (Dec 2026): the USGS window as a day calendar, three numbers, and the livestream. */
+.kilaueawatch .kv-hero{margin:14px 0 0;padding:clamp(20px,4vw,34px) clamp(18px,4vw,34px) clamp(18px,3vw,26px);border-radius:20px;color:#fbefe6;background:radial-gradient(120% 140% at 85% 120%,#d2511f 0%,#8c2a12 26%,#2b1712 62%,#15110f 100%)}
+.kilaueawatch .kv-hero .eyebrow{color:#f2b98f}
+.kilaueawatch .kv-hero h1{color:#fff;font-size:clamp(30px,5vw,48px);line-height:1.05;margin:6px 0 10px;max-width:760px}
+.kilaueawatch .kv-hero .lede{color:#f3ddd0;font-size:clamp(16px,2.1vw,19px);max-width:700px;margin:0}
+.kv-card{margin-top:-10px;position:relative}
+.kv-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 6px}
+.kv-label{font-size:12px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;border-radius:999px;padding:5px 11px;background:#eef0ee;color:#4c5b53}
+.kv-card[data-state="go"] .kv-label{background:#b23b3b;color:#fff}.kv-card[data-state="soon"] .kv-label{background:#d2511f;color:#fff}.kv-card[data-state="wait"] .kv-label{background:#dcece3;color:#24583f}
+.kv-card .status{font-size:clamp(23px,3.4vw,34px);line-height:1.12;letter-spacing:-.015em;margin:2px 0 6px;text-transform:none;color:var(--ink);max-width:820px}
+.kv-card .bd-plain{color:#3d4943;font-weight:650}
+.kv-cal{margin:14px 0 4px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.kv-days{display:flex;gap:6px;min-width:min-content}
+.kv-day{flex:0 0 auto;width:64px;border:1px solid var(--line);border-radius:12px;padding:6px 4px 7px;text-align:center;background:#fff;display:flex;flex-direction:column;align-items:center;position:relative}
+.kv-day span{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}.kv-day b{font-size:22px;line-height:1.1}.kv-day small{font-size:11px;color:var(--muted)}
+.kv-day em{font-style:normal;font-size:10px;font-weight:900;letter-spacing:.05em;text-transform:uppercase;margin-top:3px;color:#8c2a12}
+.kv-day.win{background:#fbe3d6;border-color:#e39a73}.kv-day.win b{color:#8c2a12}
+.kv-day.today{box-shadow:0 0 0 3px #14201a;border-color:#14201a}.kv-day.today em{color:#14201a}
+.kv-day.past{opacity:.5}
+.kv-calnote{margin:6px 0 10px;font-weight:750;color:#3d4943}
+.kv-nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:8px 0 14px}
+.kv-nums div{background:#f6f3eb;border-radius:12px;padding:10px 12px;min-width:0}
+.kv-nums span{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:800}
+.kv-nums strong{display:block;font-size:clamp(17px,2.2vw,21px);line-height:1.2;margin-top:3px}.kv-nums em{font-style:normal;font-weight:600;color:var(--muted);font-size:.8em}
+.kv-actions{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+.kv-btn{display:inline-flex;align-items:center;min-height:44px;padding:9px 15px;border-radius:999px;border:1px solid #bfd0c7;background:#edf4f0;color:#174a38;font-weight:800;text-decoration:none}
+.kv-btn.primary{background:#b8321b;border-color:#b8321b;color:#fff}
+.kv-btn:focus-visible,.kv-card button:focus-visible,.kv-calc input:focus-visible,.faq-list summary:focus-visible,.method-details>summary:focus-visible{outline:3px solid #1f5d47;outline-offset:2px}
+.kv-svg{max-width:100%}
+.kv-timeline{margin:4px 0 14px}
+.kilaueawatch .fresh-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;margin-top:10px}
+.kilaueawatch .fresh-row .fresh{margin:0}.kilaueawatch .fresh-actions{display:flex;gap:8px}.kilaueawatch .fresh-row .refresh{margin:0;padding:7px 12px;font-size:13px;min-height:36px}
+.kilaueawatch .faq-list details{background:#fff;border:1px solid var(--line);border-radius:12px;margin:0 0 8px;padding:0 16px}
+.kilaueawatch .faq-list summary{cursor:pointer;font-weight:750;font-size:16px;padding:13px 0;min-height:44px}
+.kilaueawatch .faq-list details[open] summary{border-bottom:1px solid var(--line)}.kilaueawatch .faq-list details p{margin:10px 0 14px;color:#3d4943}
+.kilaueawatch .method-details{margin:30px 0;background:#fff;border:1px solid var(--line);border-radius:16px;padding:4px 18px}
+.kilaueawatch .method-details>summary{cursor:pointer;font-weight:800;font-size:17px;padding:14px 0;min-height:44px}
+.kilaueawatch .method-details[open]>summary{border-bottom:1px solid var(--line);margin-bottom:8px}
+.kilaueawatch .method-details .bd-method,.kilaueawatch .method-details .bd-sources{margin:18px 0}
+@media(max-width:640px){.kilaueawatch .crumbs{display:none}.kilaueawatch .kv-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}.kilaueawatch .kv-stats div{min-width:0}.kv-nums{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.kv-nums div{padding:8px}.kv-nums span{font-size:10px;letter-spacing:.03em}.kv-nums strong{font-size:16px}.kv-nums em{display:none}.kv-day{width:52px;padding:4px 2px 5px}.kv-day b{font-size:18px}.kilaueawatch .kv-hero{margin-top:8px;padding:16px 16px 22px}.kilaueawatch .kv-hero .eyebrow,.kilaueawatch .kv-hero .lede{display:none}.kilaueawatch .kv-hero h1{font-size:27px;margin:0}.kv-card{padding:16px}.kv-card .status{font-size:22px}.kv-card .bd-plain{font-size:15px}.kv-calnote{font-size:15px;margin:4px 0 8px}.kv-reasons{font-size:14px}.kv-btn{flex:1 1 auto;justify-content:center}}

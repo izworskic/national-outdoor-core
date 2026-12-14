@@ -1,0 +1,15 @@
+{
+ "list": [
+  {
+   "vnum": "332010",
+   "sent_utc": "2026-12-13 19:27:00",
+   "alert_level": "WATCH",
+   "color_code": "ORANGE",
+   "notice_data": "https://volcanoes.usgs.gov/hans-public/api/notice/fixture",
+   "notice_url": "https://volcanoes.usgs.gov/hans2/view/notice/fixture"
+  }
+ ],
+ "notice": {
+  "notice_html": "<center><b>HAWAIIAN VOLCANO OBSERVATORY DAILY UPDATE</b></center><b>KILAUEA</b> (VNUM #332010)<br/>Current Volcano Alert Level: WATCH<br/>Current Aviation Color Code: ORANGE<br/><span name=\"synopsis\"><b>Summary:</b> Precursory activity for episode 58 began on December 8 and continues this morning. Forecast models indicate episode 58 is likely sometime between Dec. 13 and 15.</span><br/><p><strong>Overview:</strong> Overnight, strong glow, spattering, and flames were observed from both vents. Precursory overflows returned this morning following a break of more than 29 hours.</p><p><strong>Analysis:</strong> Since the end of lava fountaining episode 57 on November 23, summit tiltmeters have recorded a typical post-fountaining recovery.</p><p>Summary of episode 57 ( Episode 57 Status Report ): Lava fountaining occurred between 12:15 a.m. and 6:00 a.m. on November 23, 2026. Maximum fountain heights were about 660 feet (200 meters). Only the north vent fountained.</p>"
+ }
+}

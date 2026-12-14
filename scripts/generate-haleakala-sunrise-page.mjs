@@ -64,7 +64,7 @@ const html=`<!doctype html>
 <p class="week-label" id="hs-week-label">Pick a morning</p>
 <div class="week-days" id="hs-week" role="group" aria-labelledby="hs-week-label"></div>
 <div class="week-other"><button type="button" class="week-more" id="hs-other" aria-controls="hs-date">Another date</button><input type="date" id="hs-date" aria-label="Pick any date in the next year" hidden></div>
-<noscript><p class="method-note">The forecast needs JavaScript. The reservation rules, timeline and packing list below work without it.</p></noscript>
+<noscript><style>#hs-week-label,.week-other,.live-card .live-row,.summit-now,.release-line,.fresh-row,.live-card .facts{display:none}</style><p class="method-note">The forecast needs JavaScript. The reservation rules, timeline and packing list below work without it.</p></noscript>
 </div>
 <div class="live-row"><div>
 <p class="eyebrow" id="liveEyebrow">Next summit sunrise</p>

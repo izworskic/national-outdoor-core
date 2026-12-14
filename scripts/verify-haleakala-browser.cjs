@@ -104,6 +104,7 @@ async function main(){
       await p2.route('https://national-outdoor-core.vercel.app/assets/**',route=>{const f=path.join(root,'assets',path.basename(new URL(route.request().url()).pathname));fs.existsSync(f)?route.fulfill({status:200,contentType:'text/css',body:fs.readFileSync(f)}):route.fulfill({status:404,body:''});});
       await p2.goto(url,{waitUntil:'domcontentloaded'});
       need(/one sunrise reservation per 3-day period/.test(await p2.content()),'no-JavaScript page keeps the reservation rules');
+      need(!(await p2.locator('#liveStatus').isVisible()),'no-JavaScript page hides the loading call');
       shot('phone-no-js',await p2.screenshot({type:'jpeg',quality:60}));
       await nojs.close();
     }

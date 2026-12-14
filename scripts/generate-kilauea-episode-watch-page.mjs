@@ -9,8 +9,8 @@ const out = path.join(root, 'public', 'national-tools', 'kilauea-episode-watch',
 fs.mkdirSync(path.dirname(out), { recursive: true });
 
 const canonical = 'https://chrisizworski.com/national-tools/kilauea-episode-watch/';
-const title = 'Kīlauea Next Eruption Episode: USGS Forecast Window | Chris Izworski';
-const description = "When is Kīlauea's next lava fountaining episode? The USGS forecast window day by day, whether today is in it, summit cloud and rain for the next 36 hours, and every 2026 episode.";
+const title = 'Kīlauea Next Eruption: USGS Forecast Window | Chris Izworski';
+const description = "When is Kīlauea's next lava fountaining episode? The USGS forecast window day by day, whether today is in it, and summit cloud and rain for 36 hours.";
 const jsonLd = JSON.stringify({
   '@context': 'https://schema.org',
   '@graph': [

@@ -211,7 +211,9 @@ test('end to end on the Dec 13 USGS update and an NWS grid: window calendar data
 test('page source: title, first-screen order, the three numbers and the livestream link, no Open-Meteo', () => {
   const fs = require('node:fs'), path = require('node:path');
   const src = fs.readFileSync(path.join(__dirname, '../scripts/generate-kilauea-episode-watch-page.mjs'), 'utf8');
-  assert.match(src, /Kīlauea Next Eruption Episode: USGS Forecast Window \| Chris Izworski/);
+  const title = /const title = '([^']+)'/.exec(src)[1], desc = /const description = "([^"]+)"/.exec(src)[1];
+  assert.equal(title, 'Kīlauea Next Eruption: USGS Forecast Window | Chris Izworski');
+  assert.ok([...title].length <= 60 && [...desc].length <= 158, `search lengths: title ${[...title].length}, description ${[...desc].length}`);
   const order = ['id="kvHeadline"', 'id="kvCal"', 'id="kvNums"', 'id="kvLive"', 'id="kvQuote"', 'id="kvStrip"', 'id="kvFrom"', 'id="kvTimeline"', 'id="kvMiss"', 'class="faq-list"', 'class="method-details"'];
   const at = order.map((k) => src.indexOf(k));
   assert.ok(at.every((i) => i > 0), `all present: ${order.filter((_, j) => at[j] < 0)}`);
@@ -220,4 +222,19 @@ test('page source: title, first-screen order, the three numbers and the livestre
   assert.ok(!/open-meteo/i.test(src));
   const js = fs.readFileSync(path.join(__dirname, '../public/assets/kilauea-episode-watch.js'), 'utf8');
   assert.ok(!/open-meteo/i.test(js));
+});
+
+test('episodes kept from earlier updates carry the record forward, and the newest end still dates "since the last"', async () => {
+  const e58 = { n: 58, start: '2026-12-15T09:00:00-10:00', end: '2026-12-15T15:00:00-10:00' };
+  const e59 = { n: 59, start: '2027-01-02T08:00:00-10:00', end: '2027-01-02T14:30:00-10:00' };
+  const hvo59 = async () => ({ status: 'PAUSED', summary: 'x', window: null, lastEpisode: 59, recent: e59, issued: '2027-01-03T20:00:00Z' });
+  const now = Date.parse('2027-01-05T00:00:00Z');
+  const withKnown = await E.buildEpisodeWatch(now, { hvo: hvo59, wx: async () => [], known: [e58] });
+  assert.equal(withKnown.history.stats.last, 59);
+  assert.equal(withKnown.history.historyStale, false);
+  const fresh = await E.buildEpisodeWatch(now, { hvo: hvo59, wx: async () => [] });
+  assert.equal(fresh.history.stats.last, 57, 'a gap is never bridged');
+  assert.equal(fresh.history.historyStale, true);
+  assert.equal(fresh.history.lastEpisodeNumber, 59);
+  assert.ok(fresh.history.daysSinceLast > 1.9 && fresh.history.daysSinceLast < 2.1, 'days since the last episode come from the update itself');
 });

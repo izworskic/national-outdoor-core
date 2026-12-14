@@ -117,7 +117,7 @@
     $('#kvCal').innerHTML = calendar(data.today, w);
     $('#kvCalNote').textContent = calNote(data.today, w, c, hvo);
     const last = h.episodes[h.episodes.length - 1];
-    $('#kvSince').innerHTML = h.daysSinceLast != null ? `${Math.floor(h.daysSinceLast)} days <em>(ep. ${last.n})</em>` : 'Not in the record';
+    $('#kvSince').innerHTML = h.daysSinceLast != null ? `${Math.floor(h.daysSinceLast)} days <em>(ep. ${h.lastEpisodeNumber || last.n})</em>` : 'Not in the record';
     $('#kvTypical').innerHTML = `${Math.round(st.medianIntervalDays)} days <em>(median)</em>`;
     const cond = data.conditions;
     $('#kvNight').innerHTML = cond ? (cond.nightHours ? `${cond.nightGood} of ${cond.nightHours} <em>hours</em>` : `${cond.goodHours} of ${cond.hours.length} <em>hours</em>`) : 'Unavailable';
@@ -151,17 +151,20 @@
 
   // Everything is read in this browser straight from USGS and the National Weather Service: no server function.
   // A 5-minute per-tab cache keeps repeat opens from re-calling them.
-  const CACHE = 'kv-watch-v2';
+  const CACHE = 'kv-watch-v2', KNOWN = 'kv-episodes-v1';
+  // Episodes this browser has already read from USGS updates, so the record keeps growing between releases.
+  const known = () => { try { const k = JSON.parse(localStorage.getItem(KNOWN) || '[]'); return Array.isArray(k) ? k.slice(-12) : []; } catch { return []; } };
+  const remember = (eps) => { try { localStorage.setItem(KNOWN, JSON.stringify(eps.filter((e) => e.live).map(({ n, start, end }) => ({ n, start, end })))); } catch {} };
   const cached = () => { try { const c = JSON.parse(sessionStorage.getItem(CACHE) || 'null'); return c && Date.now() - c.at < 300000 ? c.data : null; } catch { return null; } };
   const keep = (d) => { try { sessionStorage.setItem(CACHE, JSON.stringify({ at: Date.now(), data: d })); } catch {} };
   async function load(bust) {
     const seq = ++loadSeq;
     try {
       const hit = bust ? null : cached();
-      const json = hit || await window.KilaueaEngine.buildEpisodeWatch(Date.now());
+      const json = hit || await window.KilaueaEngine.buildEpisodeWatch(Date.now(), { known: known() });
       if (seq !== loadSeq) return;
       if (!json || json.ok === false) throw new Error('Live source unavailable');
-      if (!hit) keep(json);
+      if (!hit) { keep(json); remember(json.history.episodes); }
       data = json; lastLoaded = Date.now();
       const err = $('#kvError');
       err.hidden = !json.errors?.hvo;

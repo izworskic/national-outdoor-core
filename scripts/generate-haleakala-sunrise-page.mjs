@@ -10,7 +10,7 @@ fs.mkdirSync(path.dirname(out),{recursive:true});
 
 const canonical='https://chrisizworski.com/national-tools/haleakala-sunrise/';
 const title='Haleakalā Sunrise & Summit Weather Forecast | Chris Izworski';
-const description='Haleakalā summit weather at sunrise for the next seven mornings: temperature, wind chill, wind and whether the summit sits above the clouds, plus when sunrise reservations open.';
+const description='Haleakalā summit weather at sunrise for the next seven mornings: temperature, wind chill, wind, above or below the clouds, and when sunrise reservations open.';
 const jsonLd=JSON.stringify({
   '@context':'https://schema.org',
   '@graph':[

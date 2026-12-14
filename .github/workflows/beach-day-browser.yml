@@ -1,0 +1,56 @@
+name: Big Island Beach Day browser QA
+# Renders the page before (main) and after (this branch) at 390 and 1366 px with every outside source stubbed
+# from fixtures (the API reply, map tiles). Screenshots go to the job log (SHOT lines, base64 JPEG) and an artifact. Runs on GitHub only.
+on:
+  pull_request:
+    paths:
+      - 'lib/big-island-coast*.mjs'
+      - 'lib/coast-hourly.mjs'
+      - 'public/assets/big-island-beach*'
+      - 'public/assets/coast-hourly.js'
+      - 'public/assets/hawaii-charts.js'
+      - 'scripts/generate-big-island-beach-day-page.mjs'
+      - 'scripts/verify-beach-day-browser.cjs'
+      - 'tests/fixtures/hawaii/beach-day.json'
+      - '.github/workflows/beach-day-browser.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: .baseline
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Generate both pages
+        run: |
+          node scripts/generate-big-island-beach-day-page.mjs
+          (cd .baseline && node scripts/generate-big-island-beach-day-page.mjs)
+      - name: Install isolated Chromium harness
+        run: |
+          mkdir -p /tmp/bd-playwright
+          npm install --prefix /tmp/bd-playwright --no-save --ignore-scripts playwright@1.58.2 leaflet@1.9.4
+          echo "NODE_PATH=/tmp/bd-playwright/node_modules" >> "$GITHUB_ENV"
+          echo "LEAFLET_DIR=/tmp/bd-playwright/node_modules/leaflet/dist" >> "$GITHUB_ENV"
+          echo "CHROME_PATH=$(command -v google-chrome || command -v chromium-browser)" >> "$GITHUB_ENV"
+      - name: Render main (before)
+        continue-on-error: true
+        run: node scripts/verify-beach-day-browser.cjs .baseline/public before
+      - name: Render this branch (after) and check it
+        run: node scripts/verify-beach-day-browser.cjs public after
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: beach-day-browser
+          path: artifacts/beach-day-browser/
+          retention-days: 14
+          if-no-files-found: warn

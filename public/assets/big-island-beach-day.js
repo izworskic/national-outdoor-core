@@ -3,7 +3,7 @@
   if (!root) return;
   const OWNER = document.currentScript?.src ? new URL(document.currentScript.src).origin : 'https://national-outdoor-core.vercel.app';
   const TZ = 'Pacific/Honolulu';
-  const $ = (s) => document.querySelector(s);
+  const $ = (s) => document.querySelector(s) || document.createElement('div');
   const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const event = (name, data = {}) => { try { window.va?.('event', { name, data }); window.gtag?.('event', name, data); } catch {} };
   const stamp = (iso) => iso ? new Intl.DateTimeFormat('en-US', { timeZone: TZ, weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' }).format(new Date(iso)) : 'unavailable';
@@ -14,6 +14,92 @@
   const compass = (deg) => DIRS[Math.round((((deg % 360) + 360) % 360) / 22.5) % 16];
 
   let data = null, picked = '', loadSeq = 0, lastLoaded = 0, hourlyView = null;
+  const opts = { lifeguard: false, kids: false, snorkel: false, base: '' };
+  try { Object.assign(opts, JSON.parse(localStorage.getItem('bd-opts-v1') || '{}')); } catch {}
+  const saveOpts = () => { try { localStorage.setItem('bd-opts-v1', JSON.stringify(opts)); } catch {} };
+  const STATE_WORD = { CALM: 'Calm', MODERATE: 'Mixed', CHECK: 'Check', ROUGH: 'Rough', NO_DATA: 'No call' };
+  const PIN = { CALM: '#1f7a4d', MODERATE: '#b7791f', CHECK: '#b7791f', ROUGH: '#b3261e', NO_DATA: '#6b7280' };
+  const mapsUrl = (b) => `https://www.google.com/maps/search/?api=1&query=${b.lat},${b.lon}`;
+  const snorkelUrl = (b) => `/big-island-snorkel/?spot=${encodeURIComponent(b.snorkel)}&day=${encodeURIComponent(picked)}`;
+  let map = null, layer = null, mapFailed = false;
+
+  function initFilters() {
+    const B = window.BigIslandBeaches;
+    const sel = $('#bdBase');
+    if (B && sel.tagName === 'SELECT' && sel.options.length < 2) {
+      for (const b of B.BASES) sel.append(new Option(b.name, b.id));
+      sel.value = opts.base || '';
+      sel.addEventListener('change', () => { opts.base = sel.value; saveOpts(); event('beachday_base', { base: opts.base || 'none' }); if (data) renderBeaches(); });
+    }
+    document.querySelectorAll('.bd-filter').forEach((btn) => {
+      const k = btn.dataset.filter;
+      btn.setAttribute('aria-pressed', String(Boolean(opts[k])));
+      btn.addEventListener('click', () => { opts[k] = !opts[k]; btn.setAttribute('aria-pressed', String(opts[k])); saveOpts(); event('beachday_filter', { filter: k, on: opts[k] }); if (data) renderBeaches(); });
+    });
+  }
+
+  function loadMap() {
+    if (window.L || mapFailed || !$('#bdMap').isConnected) return;
+    const s = document.createElement('script');
+    s.src = '/vendor/leaflet/leaflet.js';
+    s.onload = () => { if (data) renderBeaches(); };
+    s.onerror = () => { mapFailed = true; $('#bdMap').hidden = true; };
+    document.head.append(s);
+  }
+
+  function drawMap(list) {
+    const el = $('#bdMap');
+    if (!window.L || !el.isConnected || mapFailed) return;
+    if (!map) {
+      map = L.map(el, { scrollWheelZoom: false, zoomSnap: 0.5, maxZoom: 13, attributionControl: true });
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 13, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' }).addTo(map);
+      map.fitBounds([[18.95, -156.1], [20.25, -154.8]]);
+      new ResizeObserver(() => map.invalidateSize()).observe(el);
+    }
+    layer?.remove();
+    layer = L.layerGroup(list.map((b, i) => L.circleMarker([b.lat, b.lon], { radius: i === 0 ? 10 : 7, weight: 2, color: '#fff', fillColor: PIN[b.state], fillOpacity: 1 })
+      .bindTooltip(`${i + 1}. ${b.name}: ${STATE_WORD[b.state]}`)
+      .on('click', () => { const row = document.getElementById('bd-' + b.id); row?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); row?.classList.add('flash'); setTimeout(() => row?.classList.remove('flash'), 1200); event('beachday_pin', { beach: b.id }); }))).addTo(map);
+  }
+
+  function renderPick(day, ranked) {
+    const B = window.BigIslandBeaches;
+    const p = B.pickLine(ranked);
+    const b = p.beach;
+    $('.live-card').setAttribute('data-state', CARD[p.state] || 'verify');
+    $('#bdHeadline').textContent = p.text;
+    $('#bdPlain').textContent = (b ? `${b.say} ${b.note}` : 'Turn off a filter to see more beaches.')
+      + (day.nwsCovered ? '' : ' No NWS surf forecast covers this date yet, so these calls use the wave model and wind only.');
+    $('#bdFacts').innerHTML = b ? [
+      ['Coast', `${b.coastName}: ${STATE_WORD[b.state]}`],
+      ['Beach', b.shelterWord],
+      ['Lifeguard', b.lifeguard ? 'County tower' : 'None'],
+      b.miles != null ? ['Distance', `${b.miles} mi straight line`] : ['Area', b.area]
+    ].map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('') : '';
+    $('#bdActions').innerHTML = b && b.state !== 'ROUGH' && b.state !== 'NO_DATA'
+      ? `<a class="bd-btn primary" href="${esc(mapsUrl(b))}" target="_blank" rel="noopener" data-ev="directions">Directions</a>${b.snorkel ? `<a class="bd-btn" href="${esc(snorkelUrl(b))}" data-ev="snorkel">Snorkel here today</a>` : ''}<a class="bd-btn" href="#bdFinderHead" data-ev="list">See all beaches</a>`
+      : `<a class="bd-btn" href="https://www.weather.gov/hfo/" target="_blank" rel="noopener" data-ev="nws">Official surf forecast</a>`;
+    $('#bdActions').querySelectorAll('[data-ev]').forEach((a) => a.addEventListener('click', () => event('beachday_action', { action: a.dataset.ev, beach: b?.id || '' })));
+  }
+
+  function renderBeaches() {
+    const B = window.BigIslandBeaches;
+    if (!B || !data) return;
+    const day = data.days.find((d) => d.date === picked) || data.days[0];
+    const ranked = B.rankBeaches(day, opts);
+    renderPick(day, ranked);
+    const n = ranked.filter((b) => b.state === 'CALM').length;
+    $('#bdCount').textContent = ranked.length ? `${n} of ${ranked.length} calm for ${day.label.toLowerCase()}` : '';
+    $('#bdBeaches').innerHTML = ranked.length ? ranked.map((b, i) => `<li id="bd-${esc(b.id)}" class="bd-beach" data-call="${esc(b.state)}">
+      <span class="bd-rank" aria-hidden="true">${i + 1}</span>
+      <div class="bd-beach-body"><div class="bd-beach-top"><h3>${esc(b.name)}</h3><span class="bd-chip" data-call="${esc(b.state)}">${esc(STATE_WORD[b.state])}</span></div>
+      <p class="bd-tags">${esc(b.area)} · ${esc(b.shelterWord)}${b.lifeguard ? ' · Lifeguard tower' : ''}${b.miles != null ? ` · ${b.miles} mi` : ''}</p>
+      <p class="bd-say">${esc(b.say)}</p><p class="bd-note">${esc(b.note)}</p>
+      <p class="bd-links"><a href="${esc(mapsUrl(b))}" target="_blank" rel="noopener">Directions</a>${b.snorkel ? ` <a href="${esc(snorkelUrl(b))}">Snorkel conditions</a>` : ''}</p></div></li>`).join('')
+      : '<li class="bd-empty">No beach matches every filter. Turn one off.</li>';
+    drawMap(ranked);
+  }
+
 
   $('#bdDays').setAttribute('role', 'group');
   function renderDays() {
@@ -44,9 +130,10 @@
     renderDays();
     const calm = day.coasts.some((c) => c.decision.state === 'CALM');
     $('.live-card').setAttribute('data-state', calm ? 'go' : day.coasts.every((c) => c.decision.state === 'ROUGH') ? 'stop' : 'verify');
-    $('#bdEyebrow').textContent = `${day.label} · ${dateLabel(day.date)} · 8 a.m. to 5 p.m. HST`;
+    $('#bdEyebrow').textContent = `Best swim beach · ${day.label} · ${dateLabel(day.date)}, 8 a.m. to 5 p.m.`;
     $('#bdHeadline').textContent = day.headline;
     $('#bdPlain').textContent = day.nwsCovered ? 'NWS forecast, alerts, wave model and wind, calmest coast first.' : 'An NWS surf forecast could not be matched to this date. Ratings use the available model and wind data; check the official surf forecast before choosing a beach.';
+    renderBeaches();
     $('#bdCoasts').innerHTML = day.coasts.map((c) => coastCard(c, day.nwsCovered)).join('');
     const HC = window.HawaiiCharts;
     if (HC && $('#bdRuler')) {
@@ -67,7 +154,8 @@
     data = null;
     hourlyView?.clear();
     $('.live-card').setAttribute('data-state', 'verify');
-    for (const id of ['bdCoasts', 'bdDays', 'bdRuler', 'bdGrid', 'bdSources']) $('#' + id).replaceChildren();
+    for (const id of ['bdCoasts', 'bdDays', 'bdRuler', 'bdGrid', 'bdSources', 'bdBeaches', 'bdFacts', 'bdActions', 'bdCount']) $('#' + id).replaceChildren();
+    layer?.remove();
     $('#bdHeadline').textContent = 'Updating the forecast…';
     $('#bdPlain').textContent = 'Checking the selected date.';
     $('#bdFresh').textContent = 'Checking for a current forecast.';
@@ -100,7 +188,8 @@
       data = null;
       hourlyView?.clear('Hourly forecasts could not be refreshed. Previous charts have been removed.');
       $('.live-card').setAttribute('data-state', 'verify');
-      for (const id of ['bdCoasts', 'bdDays', 'bdRuler', 'bdGrid', 'bdSources']) $('#' + id).replaceChildren();
+      for (const id of ['bdCoasts', 'bdDays', 'bdRuler', 'bdGrid', 'bdSources', 'bdBeaches', 'bdFacts', 'bdActions', 'bdCount']) $('#' + id).replaceChildren();
+      layer?.remove();
       $('#bdHeadline').textContent = 'Could not load the surf';
       $('#bdPlain').textContent = 'No current rating is available. Use the official checks below.';
       $('#bdFresh').textContent = 'Forecast unavailable; previous ratings have been removed.';
@@ -130,5 +219,7 @@
     else hourlyView?.clear('Hourly forecasts are unavailable while the forecast loads.');
   };
   document.head.append(hourlyScript);
+  initFilters();
+  loadMap();
   load();
 })();

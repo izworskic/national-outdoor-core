@@ -56,7 +56,7 @@
     if (state === 'ROUGH') return 'Stay out of the water today.';
     if (state === 'NO_DATA') return 'No forecast could be read for this coast.';
     if (state === 'CHECK') return 'The forecast and the model disagree. Look at the water first.';
-    if (state === 'CALM') return b.shelter === 'open' ? 'Calm coast, but this beach is open: check the shore break.' : 'Calm coast and a protected beach.';
+    if (state === 'CALM') return b.shelter === 'open' ? 'Calm coast, but this beach is open: check the shore break.' : b.shelter === 'partial' ? 'Calm coast and a partly sheltered beach.' : 'Calm coast and a protected beach.';
     return b.shelter === 'sheltered' ? 'Mixed coast. This protected beach is the better bet on it.' : 'Mixed coast and an exposed beach. Ask the lifeguard or skip it.';
   }
 

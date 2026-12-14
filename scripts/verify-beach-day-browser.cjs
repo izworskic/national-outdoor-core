@@ -77,7 +77,7 @@ async function main() {
         row.actionsBottomPx = act && Math.round(act.y + act.height);
         need(act && act.y + act.height <= d.height, `${d.name}: Directions button on the first screen (bottom ${row.actionsBottomPx}px)`);
         need(/google\.com\/maps/.test(await page.locator('#bdActions a').first().getAttribute('href')), `${d.name}: Directions opens a map`);
-        need(/\/big-island-snorkel\/\?spot=spencer&day=2026-10-22/.test(await page.locator('#bdActions').innerHTML()), `${d.name}: snorkel link carries the beach and day`);
+        need(await page.locator('#bdActions a').nth(1).getAttribute('href') === '/big-island-snorkel/?spot=spencer&day=2026-10-22', `${d.name}: snorkel link carries the beach and day`);
         need(await page.locator('#bdFacts div').count() === 4, `${d.name}: four facts under the answer`);
         need(await page.locator('#bdBeaches .bd-beach').count() === 16, `${d.name}: all 16 beaches listed`);
         need(await page.locator('#bdBeaches .bd-beach').first().getAttribute('id') === 'bd-spencer', `${d.name}: Spencer first in the list`);

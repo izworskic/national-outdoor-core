@@ -68,3 +68,10 @@ body[data-mode="planned"] main.wrap>.release-section,body[data-mode="planned"] m
 .week-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 12px;margin-bottom:4px}.week-head .week-label{margin:0}.week-head .week-other{margin:0}
 .week-head .week-more{min-height:36px;padding:4px 0}.week-strip{margin-bottom:8px}
 @media(min-width:721px){.hero-fig img{max-height:190px}}
+.fresh-actions{display:flex;gap:8px}
+@media(max-width:720px){
+  .hero-photo{background:linear-gradient(180deg,rgba(9,14,24,.50),rgba(9,14,24,.78)),url(https://national-outdoor-core.vercel.app/assets/haleakala-photo-summit-sunrise-720.jpg) center 35%/cover #1d2733;border-radius:16px;padding:14px 14px 12px;margin-top:6px}
+  .hero-photo h1,.hero-photo .lede{color:#fff}.hero-photo .lede{color:#e9eef2}
+}
+.hero-credit{display:none}
+@media(max-width:720px){.hero-credit{display:block;margin:8px 0 0;font-size:11px;color:#c9d3da}}

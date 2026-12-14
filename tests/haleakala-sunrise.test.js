@@ -124,7 +124,7 @@ test('first screen answers the summit weather question and offers seven mornings
   for(const id of ['hs-week','haleTemperature','haleFeelsLike','haleWind','haleSunriseTime','hs-release-line']) assert.match(html,new RegExp(`id="${id}"`));
   assert.match(html,/<details class="method-details">/);
   assert.equal((html.match(/National Park Service photo, public domain/g)||[]).length,3);
-  for(const f of ['haleakala-photo-summit-sunrise.jpg','haleakala-photo-summit-sunrise-720.jpg','haleakala-photo-kalahaku.jpg']){assert.match(html,new RegExp(f.replace('.','\\.')));assert.ok(fs.statSync(`public/assets/${f}`).size<120000,`${f} stays small`);}
+  for(const f of ['haleakala-photo-summit-sunrise.jpg','haleakala-photo-kalahaku.jpg']){assert.match(html,new RegExp(f.replace('.','\\.')));assert.ok(fs.statSync(`public/assets/${f}`).size<120000,`${f} stays small`);}
   assert.doesNotMatch(html,/id="hs-morning"/);
   const js=fs.readFileSync('public/assets/haleakala-sunrise.js','utf8');
   assert.match(js,/function buildStrip\(week\)/);

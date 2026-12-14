@@ -84,11 +84,12 @@ async function main(){
         // Keyboard: focus the second morning and press Enter.
         await days.nth(1).focus();await page.keyboard.press('Enter');
         await page.waitForFunction(()=>document.querySelectorAll('#hs-week button.day')[1]?.getAttribute('aria-pressed')==='true',null,{timeout:30000});
-        const fig=d.width>720?'.hero-fig img':'.sky-fig img';
+        const fig=d.width>720?'.hero-fig img':'.plan-b-fig img';
         await page.locator(fig).scrollIntoViewIfNeeded();
         await page.waitForFunction(sel=>{const i=document.querySelector(sel);return i&&i.complete&&i.naturalWidth>0;},fig,{timeout:15000}).catch(()=>{});
         need(await page.evaluate(sel=>document.querySelector(sel)?.naturalWidth>0,fig),`${d.name}: summit photo loads`);
         need(/National Park Service photo, public domain/.test(await page.locator(fig.replace(' img',' figcaption')).innerText()),`${d.name}: photo credit shown`);
+        need(await page.locator('#hs-share').isVisible(),`${d.name}: share button shown`);
         await page.evaluate(()=>scrollTo(0,0));
         const scroll=await page.evaluate(()=>({viewport:innerWidth,scroll:document.documentElement.scrollWidth}));
         need(scroll.scroll<=scroll.viewport+1,`${d.name}: no sideways page scroll ${JSON.stringify(scroll)}`);

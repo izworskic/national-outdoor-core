@@ -282,6 +282,18 @@
     }finally{refresh.disabled=false;}
   }
   refresh?.addEventListener('click',()=>{event('haleakala_refresh');load();});
+  // Share the chosen morning: the address keeps #date=, so the link opens on that morning.
+  const shareBtn=$('#hs-share');
+  shareBtn?.addEventListener('click',async()=>{
+    const morning=chosen||lastWeek?.mornings?.[0]?.date||'';
+    const url=location.origin+location.pathname+(morning?`#date=${morning}`:'');
+    const text=`Haleakalā sunrise on ${morning?labelYmd(morning):'the next morning'}: ${$('#livePlain')?.textContent||''}`;
+    event('haleakala_share',{has_date:Boolean(morning)});
+    try{
+      if(navigator.share){await navigator.share({title:document.title,text,url});return;}
+      await navigator.clipboard.writeText(url);shareBtn.textContent='Link copied';setTimeout(()=>{shareBtn.textContent='Share this morning';},2500);
+    }catch{}
+  });
   document.addEventListener('click',e=>{
     const a=e.target.closest('a'); if(!a) return;
     if(a.dataset.track) event(a.dataset.track,{href:a.href});

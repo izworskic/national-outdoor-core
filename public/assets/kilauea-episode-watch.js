@@ -46,9 +46,11 @@
   }
 
   /** One block per hour; colour is the viewing rating, the band behind marks night in Hawaiʻi. */
-  function strip(hours) {
+  // Charts are drawn at the width they will show at, so text stays readable on a phone.
+  const widthOf = (sel) => Math.max(320, Math.min(900, Math.round(document.querySelector(sel)?.clientWidth || 720)));
+  function strip(hours, W = 720) {
     if (!hours.length) return '';
-    const W = 720, H = 84, cw = W / hours.length, RC = { GOOD: '#2e7d57', FAIR: '#c58a1f', POOR: '#b23b3b' };
+    const H = 84, cw = W / hours.length, RC = { GOOD: '#2e7d57', FAIR: '#c58a1f', POOR: '#b23b3b' };
     let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Summit viewing conditions at the Uēkahuna overlook, hour by hour" class="hc-svg kv-svg">`;
     hours.forEach((h, i) => {
       const x = i * cw, night = h.hstHour < 6 || h.hstHour >= 18;
@@ -57,16 +59,16 @@
       s += `<g><rect x="${(x + 0.5).toFixed(1)}" y="12" width="${Math.max(cw - 1, 1).toFixed(1)}" height="34" rx="3" fill="${RC[h.rating] || '#cfd5d1'}"/><title>${esc(bits)}</title></g>`;
       if (h.hstHour % 6 === 0) {
         const lab = h.hstHour === 0 ? 'midnight' : h.hstHour === 12 ? 'noon' : h.hstHour < 12 ? `${h.hstHour} am` : `${h.hstHour - 12} pm`;
-        s += `<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="46" y2="60" stroke="#5a675f"/><text x="${(x + 3).toFixed(1)}" y="74" class="hc-tick">${lab}</text>`;
+        if (W >= 500 || h.hstHour % 12 === 0) s += `<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="46" y2="60" stroke="#5a675f"/><text x="${(x + 3).toFixed(1)}" y="74" class="hc-tick">${lab}</text>`;
       }
     });
     return s + '</svg>';
   }
 
   /** Episode starts along a line from the first in the record to today; the run since the last is dashed. */
-  function timeline(eps, today) {
+  function timeline(eps, today, W = 720) {
     const first = dayNum(eps[0].start.slice(0, 10)), last = Math.max(dayNum(today), dayNum(eps[eps.length - 1].start.slice(0, 10)));
-    const W = 720, H = 96, L = 14, R = 30, y = 46, x = (d) => L + ((d - first) / Math.max(last - first, 1)) * (W - L - R);
+    const H = 106, L = 14, R = 30, y = 58, every = W < 500 ? 4 : 3, x = (d) => L + ((d - first) / Math.max(last - first, 1)) * (W - L - R);
     let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Each Kīlauea episode start in the record, from January to today" class="hc-svg kv-svg">`;
     s += `<line x1="${L}" x2="${W - R}" y1="${y}" y2="${y}" stroke="#9aa89f" stroke-width="2"/>`;
     const y0 = new Date(`${eps[0].start.slice(0, 7)}-01T12:00:00Z`);
@@ -76,11 +78,11 @@
       s += `<line x1="${x(n).toFixed(1)}" x2="${x(n).toFixed(1)}" y1="${y + 6}" y2="${y + 14}" stroke="#7c8a82"/><text x="${(x(n) + 3).toFixed(1)}" y="${y + 30}" class="hc-tick">${new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', month: 'short' }).format(d)}</text>`;
     }
     const lastStart = dayNum(eps[eps.length - 1].start.slice(0, 10));
-    if (dayNum(today) > lastStart) s += `<line x1="${x(lastStart).toFixed(1)}" x2="${x(dayNum(today)).toFixed(1)}" y1="${y}" y2="${y}" stroke="#b23b3b" stroke-width="3" stroke-dasharray="5 4"/><circle cx="${x(dayNum(today)).toFixed(1)}" cy="${y}" r="4" fill="#14201a"/><text x="${x(dayNum(today)).toFixed(1)}" y="${y - 14}" class="hc-tick" text-anchor="end" font-weight="700">today</text>`;
+    if (dayNum(today) > lastStart) s += `<line x1="${x(lastStart).toFixed(1)}" x2="${x(dayNum(today)).toFixed(1)}" y1="${y}" y2="${y}" stroke="#b23b3b" stroke-width="3" stroke-dasharray="5 4"/><circle cx="${x(dayNum(today)).toFixed(1)}" cy="${y}" r="4" fill="#14201a"/><text x="${x(dayNum(today)).toFixed(1)}" y="${y - 32}" class="hc-tick" text-anchor="end" font-weight="700">today</text>`;
     eps.forEach((e, i) => {
       const cx = x(dayNum(e.start.slice(0, 10))).toFixed(1);
       s += `<g><circle cx="${cx}" cy="${y}" r="7" fill="#d2511f" stroke="#fff" stroke-width="2"/><title>Episode ${e.n}: ${dlab(e.start.slice(0, 10))}</title></g>`;
-      if (i % 3 === 0 || i === eps.length - 1) s += `<text x="${cx}" y="${y - 14}" class="hc-tick" text-anchor="middle">${e.n}</text>`;
+      if (i % every === 0 || i === eps.length - 1) s += `<text x="${cx}" y="${y - 14}" class="hc-tick" text-anchor="middle">${e.n}</text>`;
     });
     return s + '</svg>';
   }
@@ -121,10 +123,10 @@
     $('#kvQuote').textContent = hvo ? hvo.summary : 'The USGS update could not be read right now. See the USGS Kīlauea page.';
     $('#kvHvoNote').textContent = hvo && h.historyStale ? `The USGS is now past episode ${last.n}, the last episode in the record below.` : (last.live ? `Episode ${last.n} was added to the record from this update.` : '');
 
-    $('#kvStrip').innerHTML = cond ? strip(cond.hours) : '<p class="method-note">Summit weather could not be read right now. The National Weather Service forecast for Volcano village is the next best check.</p>';
+    $('#kvStrip').innerHTML = cond ? strip(cond.hours, widthOf('#kvStrip')) : '<p class="method-note">Summit weather could not be read right now. The National Weather Service forecast for Volcano village is the next best check.</p>';
     $('#kvWxLine').textContent = cond ? `${cond.goodHours} of the next ${cond.hours.length} hours rate clear enough.${cond.nextGoodMs && cond.nowRating !== 'GOOD' ? ` The next clear hour is ${stamp(new Date(cond.nextGoodMs).toISOString())}.` : ''}${cond.nowGas ? ' Wind right now is from the south or southeast: check the park air quality page.' : ''}` : '';
 
-    $('#kvTimeline').innerHTML = timeline(h.episodes, data.today);
+    $('#kvTimeline').innerHTML = timeline(h.episodes, data.today, widthOf('#kvTimeline'));
     const HC = window.HawaiiCharts;
     if (HC) {
       $('#kvGaps').innerHTML = HC.bars(st.intervals.map((i) => i.days), st.intervals.map((i) => String(i.to)), { label: 'Days between Kīlauea episodes', unit: ' days', highlight: st.intervals.length - 1, line: h.daysSinceLast, lineLabel: h.daysSinceLast != null ? `${Math.round(h.daysSinceLast)} days so far` : '', everyLabel: 2 });
@@ -183,6 +185,7 @@
     } catch {}
   });
   document.querySelectorAll('[data-track]').forEach((a) => a.addEventListener('click', () => event(a.dataset.track)));
+  let rs; window.addEventListener('resize', () => { clearTimeout(rs); rs = setTimeout(() => { if (!data) return; if (data.conditions) $('#kvStrip').innerHTML = strip(data.conditions.hours, widthOf('#kvStrip')); $('#kvTimeline').innerHTML = timeline(data.history.episodes, data.today, widthOf('#kvTimeline')); }, 250); });
   $('#kvFrom').addEventListener('change', () => data && renderCalc());
   $('#kvTo').addEventListener('change', () => data && renderCalc());
   document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - lastLoaded > 15 * 60000) load(true); });

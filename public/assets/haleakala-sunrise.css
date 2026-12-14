@@ -56,3 +56,12 @@ body[data-mode="planned"] main.wrap>.release-section,body[data-mode="planned"] m
 .haleakala .live-card .status{font-size:13px;letter-spacing:.06em}
 @media(max-width:560px){.haleakala .lede{font-size:16px}.haleakala .live-card .headline{font-size:15px;margin:4px 0 0}.haleakala h1{font-size:28px;margin:4px 0 8px}.week-label{margin-bottom:6px}.haleakala .live-card{padding:14px}}
 @media(min-width:721px){.haleakala .hero{padding:12px 0 6px}.haleakala h1{font-size:clamp(32px,4vw,44px);margin:6px 0 10px}.haleakala .lede{font-size:18px}.haleakala .crumbs{margin:14px 0 4px}}
+.faq-list{display:block}.faq-list details{background:#fff;border:1px solid var(--line);border-radius:12px;margin:0 0 8px;padding:0 16px}
+.faq-list summary{cursor:pointer;font-weight:750;font-size:16px;padding:13px 0;min-height:44px;list-style-position:inside}
+.faq-list details[open] summary{border-bottom:1px solid var(--line)}.faq-list details p{margin:10px 0 14px;color:#3d4943}
+/* Photos: National Park Service, public domain (docs/HALEAKALA_PHOTO_CREDITS.md) */
+.hero-fig,.sky-fig,.plan-b-fig{margin:0}.hero-fig img,.sky-fig img,.plan-b-fig img{display:block;width:100%;height:auto;border-radius:14px;background:#1d2733}
+.hero-fig figcaption,.sky-fig figcaption,.plan-b-fig figcaption{font-size:12px;color:var(--muted);margin-top:6px}
+.sky-fig{display:none;margin:0 0 12px}.plan-b-fig{max-width:620px;margin:0 0 14px}
+@media(min-width:721px){.hero-photo{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px;align-items:center}.hero-fig img{aspect-ratio:16/9;object-fit:cover;max-height:230px}}
+@media(max-width:720px){.hero-fig{display:none}.sky-fig{display:block}.sky-fig img{aspect-ratio:16/9;object-fit:cover}}

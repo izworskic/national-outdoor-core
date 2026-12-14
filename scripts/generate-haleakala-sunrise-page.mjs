@@ -53,10 +53,13 @@ const html=`<!doctype html>
 <main class="wrap">
 <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/national-tools/">National tools</a> / Hawaii / Haleakalā Sunrise &amp; Summit Weather</nav>
 
-<section class="hero">
+<section class="hero hero-photo">
+<div class="hero-copy">
 <p class="eyebrow">Live destination decision · Haleakalā summit, Maui</p>
 <h1>Haleakalā sunrise and summit weather</h1>
 <p class="lede">Will the summit be above the clouds, and how cold is it at the rim? Pick a morning.</p>
+</div>
+<figure class="hero-fig"><img src="https://national-outdoor-core.vercel.app/assets/haleakala-photo-summit-sunrise.jpg" width="1200" height="800" loading="lazy" decoding="async" alt="The sun breaking through high cloud over a sea of cloud, seen from the summit of Haleakalā at dawn"><figcaption>The view the call is about: sunrise above the cloud from the summit. National Park Service photo, public domain.</figcaption></figure>
 </section>
 
 <section class="live-card" aria-labelledby="liveStatus">
@@ -87,6 +90,7 @@ const html=`<!doctype html>
 <section class="sky-section" aria-labelledby="skyHead">
 <p class="eyebrow">Where the clouds are</p>
 <h2 id="skyHead">Cloud below the rim, at the rim, or above it</h2>
+<figure class="sky-fig"><img src="https://national-outdoor-core.vercel.app/assets/haleakala-photo-summit-sunrise-720.jpg" width="720" height="480" loading="lazy" decoding="async" alt="The sun breaking through high cloud over a sea of cloud, seen from the summit of Haleakalā at dawn"><figcaption>Cloud below the rim: a sea of cloud at sunrise. National Park Service photo, public domain.</figcaption></figure>
 <div class="profile-band" id="haleProfile"><p>Loading the forecast humidity at three heights…</p></div>
 <p class="section-lede">The summit stands 10,023 feet above the Pacific and often sits above Maui&#8217;s low trade-wind cloud, but not every morning. A generic &#8220;cloudy&#8221; forecast describes the lowlands. What matters up here is the humidity at three heights: cloud below you becomes a glowing sea, cloud at summit level means fog and wind.</p>
 <p class="method-note"><span class="experimental-tag">Experimental</span> <strong id="haleAboveCloudState">INSUFFICIENT EVIDENCE</strong> · <span id="haleAboveCloudText">Cloud below summit elevation does not guarantee a clear summit.</span></p>
@@ -163,6 +167,7 @@ const html=`<!doctype html>
 <section class="fallback-section" id="hs-fallback" aria-labelledby="fallbackHead">
 <p class="eyebrow">If it is clouded in</p>
 <h2 id="fallbackHead">Your plan B on the same road</h2>
+<figure class="plan-b-fig"><img src="https://national-outdoor-core.vercel.app/assets/haleakala-photo-kalahaku.jpg" width="960" height="720" loading="lazy" decoding="async" alt="The sun low over broken cloud and ridges, seen from Kalahaku Overlook below the Haleakalā summit"><figcaption>Sunrise from Kalahaku Overlook, one of the lower viewpoints on the summit road. National Park Service photo, public domain.</figcaption></figure>
 <div class="bring-grid">
 <article><h3>Go lower, not home</h3><p>NPS points to Leleiwi and Kalahaku overlooks as the quieter alternatives to the summit at dawn. They sit lower on the same road, so conditions there can differ from the summit. Nothing here predicts that, so look at the sky as you climb.</p></article>
 <article><h3>Decide where you are driving from</h3><p>Allow about two hours from Kahului and the south-shore resorts. Summit sensors count from eight hours before sunrise, so check this page when you wake and again before you leave the hotel, not at the gate.</p></article>
@@ -188,15 +193,15 @@ const html=`<!doctype html>
 <section class="faq-section">
 <p class="eyebrow">The questions visitors actually ask</p>
 <h2>How to read Haleakalā sunrise weather</h2>
-<div class="faq-grid">
-<article><h3>Will Haleakalā sunrise be cloudy?</h3><p>A sea-level or generic total-cloud forecast is not enough. Haleakalā reaches 10,023 feet, so the important question is whether moisture and cloud are at summit level, below it, or changing toward it.</p></article>
-<article><h3>Can the summit be clear when an app says &#8220;cloudy&#8221;?</h3><p>Yes. Low marine cloud can cover much of Maui while the summit sits above that layer. This tool therefore uses the vertical atmospheric profile and summit observations rather than total cloud percentage as the core signal.</p></article>
-<article><h3>Will I definitely be above the clouds?</h3><p>No. The above-cloud component is experimental. Local cap cloud, fast transitions and small-scale cloud can obscure the summit even when the broader moisture layer is lower.</p></article>
-<article><h3>How cold and windy can sunrise be?</h3><p>The page shows the NWS near-sunrise temperature and wind for the summit, plus a calculated wind chill. Haleakalā National Park warns that summit conditions can change rapidly and can be below freezing around dawn.</p></article>
-<article><h3>Do I need a reservation?</h3><p>For vehicle entry to the Summit District from 3:00–7:00 a.m. HST, NPS requires a sunrise reservation. This tool links to the official booking page but does not invent live ticket availability.</p></article>
-<article><h3>What if the summit is clouded in?</h3><p>The reservation is not refunded for cloud. Lower viewpoints on the same road can sit below the cap cloud, and daylight views of the crater can still be striking. Check the call again before you leave the car.</p></article>
-<article><h3>When should I check this page?</h3><p>Summit sensors only count toward the call within eight hours of sunrise. Check the evening before for the forecast picture, then again before you leave for the mountain.</p></article>
-<article><h3>What does LOW confidence mean?</h3><p>It means key evidence is missing, stale, contradictory, or near an operating threshold. LOW confidence does not get silently converted into a favorable answer.</p></article>
+<div class="faq-grid faq-list">
+<details><summary>Will Haleakalā sunrise be cloudy?</summary><p>A sea-level or generic total-cloud forecast is not enough. Haleakalā reaches 10,023 feet, so the important question is whether moisture and cloud are at summit level, below it, or changing toward it.</p></details>
+<details><summary>Can the summit be clear when an app says &#8220;cloudy&#8221;?</summary><p>Yes. Low marine cloud can cover much of Maui while the summit sits above that layer. This tool therefore uses the vertical atmospheric profile and summit observations rather than total cloud percentage as the core signal.</p></details>
+<details><summary>Will I definitely be above the clouds?</summary><p>No. The above-cloud component is experimental. Local cap cloud, fast transitions and small-scale cloud can obscure the summit even when the broader moisture layer is lower.</p></details>
+<details><summary>How cold and windy can sunrise be?</summary><p>The page shows the NWS near-sunrise temperature and wind for the summit, plus a calculated wind chill. Haleakalā National Park warns that summit conditions can change rapidly and can be below freezing around dawn.</p></details>
+<details><summary>Do I need a reservation?</summary><p>For vehicle entry to the Summit District from 3:00–7:00 a.m. HST, NPS requires a sunrise reservation. This tool links to the official booking page but does not invent live ticket availability.</p></details>
+<details><summary>What if the summit is clouded in?</summary><p>The reservation is not refunded for cloud. Lower viewpoints on the same road can sit below the cap cloud, and daylight views of the crater can still be striking. Check the call again before you leave the car.</p></details>
+<details><summary>When should I check this page?</summary><p>Summit sensors only count toward the call within eight hours of sunrise. Check the evening before for the forecast picture, then again before you leave for the mountain.</p></details>
+<details><summary>What does LOW confidence mean?</summary><p>It means key evidence is missing, stale, contradictory, or near an operating threshold. LOW confidence does not get silently converted into a favorable answer.</p></details>
 </div>
 </section>
 

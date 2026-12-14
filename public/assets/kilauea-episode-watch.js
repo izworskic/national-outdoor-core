@@ -59,7 +59,7 @@
       s += `<g><rect x="${(x + 0.5).toFixed(1)}" y="12" width="${Math.max(cw - 1, 1).toFixed(1)}" height="34" rx="3" fill="${RC[h.rating] || '#cfd5d1'}"/><title>${esc(bits)}</title></g>`;
       if (h.hstHour % 6 === 0) {
         const lab = h.hstHour === 0 ? 'midnight' : h.hstHour === 12 ? 'noon' : h.hstHour < 12 ? `${h.hstHour} am` : `${h.hstHour - 12} pm`;
-        if (W >= 500 || h.hstHour % 12 === 0) s += `<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="46" y2="60" stroke="#5a675f"/><text x="${(x + 3).toFixed(1)}" y="74" class="hc-tick">${lab}</text>`;
+        if ((W >= 500 || h.hstHour % 12 === 0) && x < W - 44) s += `<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="46" y2="60" stroke="#5a675f"/><text x="${(x + 3).toFixed(1)}" y="74" class="hc-tick">${lab}</text>`;
       }
     });
     return s + '</svg>';
@@ -79,10 +79,12 @@
     }
     const lastStart = dayNum(eps[eps.length - 1].start.slice(0, 10));
     if (dayNum(today) > lastStart) s += `<line x1="${x(lastStart).toFixed(1)}" x2="${x(dayNum(today)).toFixed(1)}" y1="${y}" y2="${y}" stroke="#b23b3b" stroke-width="3" stroke-dasharray="5 4"/><circle cx="${x(dayNum(today)).toFixed(1)}" cy="${y}" r="4" fill="#14201a"/><text x="${x(dayNum(today)).toFixed(1)}" y="${y - 32}" class="hc-tick" text-anchor="end" font-weight="700">today</text>`;
+    const lastX = x(dayNum(eps[eps.length - 1].start.slice(0, 10)));
     eps.forEach((e, i) => {
       const cx = x(dayNum(e.start.slice(0, 10))).toFixed(1);
+      const labelled = i === eps.length - 1 || (i % every === 0 && lastX - cx > 30);
       s += `<g><circle cx="${cx}" cy="${y}" r="7" fill="#d2511f" stroke="#fff" stroke-width="2"/><title>Episode ${e.n}: ${dlab(e.start.slice(0, 10))}</title></g>`;
-      if (i % every === 0 || i === eps.length - 1) s += `<text x="${cx}" y="${y - 14}" class="hc-tick" text-anchor="middle">${e.n}</text>`;
+      if (labelled) s += `<text x="${cx}" y="${y - 14}" class="hc-tick" text-anchor="middle">${e.n}</text>`;
     });
     return s + '</svg>';
   }

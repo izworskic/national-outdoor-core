@@ -207,3 +207,17 @@ test('end to end on the Dec 13 USGS update and an NWS grid: window calendar data
   assert.equal(p.sources[1].name, 'National Weather Service forecast grid at Uēkahuna overlook');
   assert.ok(!JSON.stringify(p).includes('open-meteo'), 'no Open-Meteo anywhere in the payload');
 });
+
+test('page source: title, first-screen order, the three numbers and the livestream link, no Open-Meteo', () => {
+  const fs = require('node:fs'), path = require('node:path');
+  const src = fs.readFileSync(path.join(__dirname, '../scripts/generate-kilauea-episode-watch-page.mjs'), 'utf8');
+  assert.match(src, /Kīlauea Next Eruption Episode: USGS Forecast Window \| Chris Izworski/);
+  const order = ['id="kvHeadline"', 'id="kvCal"', 'id="kvNums"', 'id="kvLive"', 'id="kvQuote"', 'id="kvStrip"', 'id="kvFrom"', 'id="kvTimeline"', 'id="kvMiss"', 'class="faq-list"', 'class="method-details"'];
+  const at = order.map((k) => src.indexOf(k));
+  assert.ok(at.every((i) => i > 0), `all present: ${order.filter((_, j) => at[j] < 0)}`);
+  assert.deepEqual([...at].sort((a, b) => a - b), at, 'first screen comes first, method last');
+  assert.match(src, /href="https:\/\/www\.youtube\.com\/@usgs\/streams"/);
+  assert.ok(!/open-meteo/i.test(src));
+  const js = fs.readFileSync(path.join(__dirname, '../public/assets/kilauea-episode-watch.js'), 'utf8');
+  assert.ok(!/open-meteo/i.test(js));
+});

@@ -1,0 +1,54 @@
+# Haleakalā sunrise: summit weather first, NOAA GFS, seven mornings (Dec 14 2026)
+
+Experience OS 2.1 pass, run at the owner's request ("use the IS system and all skills on the other hawaiian tools",
+Dec 14 2026). Mode: IMPLEMENT (redesign of a live page). Creative review: same-agent, three-hat. Risk: moderate.
+
+## Visitor and decision
+
+Someone staying on Maui, deciding the evening before (or at 1 a.m.) whether the 3 a.m. drive to a 10,023 ft summit is
+worth it, and planners comparing mornings for a reservation. Search Console (28 days to Dec 10 2026): 508 impressions,
+5 clicks, position about 14. Queries: "haleakala summit weather", "haleakala sunrise weather", "haleakala national park
+weather", "haleakala temperature at sunrise". The page had the call on the first screen but the temperature, feels-like
+and wind sat in the sixth section, and mornings were a drop-down that showed nothing until chosen.
+
+## Baseline defects found
+
+- Production returned `climate: null` (no monthly base rate) because `lib/haleakala-planner.mjs` read the JSON with a
+  runtime require that Vercel's file tracing did not bundle. Tests passed because they read from disk.
+- NWS "near sunrise" picked the nearest hourly period with no limit, so a far date could show a different day's hour.
+- Weather profile came from Open-Meteo's free API on an ad-supported page.
+- Every branch push built a Vercel preview of this project.
+
+## Three concepts
+
+1. **Summit weather card plus a seven-morning strip (selected).** The call, then sunrise time, temperature, feels-like
+   and wind as large numbers, then the reservation line; above it, seven mornings as buttons with a forecast lean,
+   temperature and wind each. Answers the search intent and the planning intent on one screen.
+2. **Live sky first.** All-sky camera and summit sensor trend at the top. Strong at 1 a.m., empty or stale in the day
+   when most planning happens. Kept lower on the page.
+3. **Cross-section hero.** The mountain and cloud-layer diagram as the hero. Distinctive, but the numbers people
+   search for would sit below it. Used as the second block instead.
+
+## Data contract
+
+`.github/workflows/hawaii-gfs-profile.yml` runs every 3 hours, reads NOAA GFS 0.25° from NOAA's public bucket on AWS
+(range requests for RH 850/700/600 hPa and 700 hPa height, the steps nearest each of the next eight sunrises, about
+27 MB, about 10 s) and publishes `hawaii-gfs-profile.json` as a release asset. `lib/hawaii-gfs.mjs` reads it; a file
+older than 30 hours is refused and the page shows the profile as unavailable. Check on Dec 14 2026: the 18Z run gave
+rh850 78, rh700 2.1, rh600 3.1, z700 3186 m for the Dec 14 sunrise hour; Open-Meteo served 78, 2, 3, 3185 m. The
+validated part of the call (summit humidity against 19 labeled mornings) is unchanged.
+
+## States
+
+Loading: dates show at once, numbers read "…". API down: UNCERTAIN, "Live evidence is unavailable", dates still shown.
+Beyond the NWS hourly range: "Not forecast yet". No JavaScript: reservation rules, timeline, packing list, FAQ.
+
+## Cost
+
+No new Vercel function (the strip reuses the GFS file and NWS read the call already made, cached 10 minutes per
+instance). No Vercel build from the data (release asset). Preview builds off via `vercel.json` ignoreCommand.
+
+## Evidence and scores
+
+Before/after renders at 390 and 1366 px: Haleakala sunrise browser QA workflow on the PR (artifact and SHOT log lines).
+Scores are recorded on the PR after the renders are inspected.

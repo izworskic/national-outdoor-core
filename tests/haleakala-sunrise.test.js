@@ -113,3 +113,18 @@ test('LCO summit query uses the form the API accepts: /query, no trailing slash,
   assert.equal(u.searchParams.get('end'),'2026-10-21T13:00:00Z');
   assert.equal(u.searchParams.get('site'),'ogg');
 });
+
+test('first screen answers the summit weather question and offers seven mornings',()=>{
+  const fs=require('node:fs');
+  // Read the generator, not public/: other test files regenerate shared pages in parallel processes.
+  const html=fs.readFileSync('scripts/generate-haleakala-sunrise-page.mjs','utf8');
+  assert.match(html,/const title='Haleakalā Sunrise & Summit Weather Forecast \| Chris Izworski'/);
+  const first=html.indexOf('id="hs-summit"'),sky=html.indexOf('id="haleProfile"'),release=html.indexOf('id="hs-release"');
+  assert.ok(first>0&&first<sky&&sky<release,'summit weather, then clouds, then reservation detail');
+  for(const id of ['hs-week','haleTemperature','haleFeelsLike','haleWind','haleSunriseTime','hs-release-line']) assert.match(html,new RegExp(`id="${id}"`));
+  assert.match(html,/<details class="method-details">/);
+  assert.doesNotMatch(html,/id="hs-morning"/);
+  const js=fs.readFileSync('public/assets/haleakala-sunrise.js','utf8');
+  assert.match(js,/function buildStrip\(week\)/);
+  assert.match(js,/aria-pressed/);
+});

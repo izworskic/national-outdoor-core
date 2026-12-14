@@ -27,34 +27,43 @@
   const fmtLocal=iso=>new Intl.DateTimeFormat(undefined,{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'}).format(new Date(iso));
   const ymdHst=d=>new Intl.DateTimeFormat('en-CA',{timeZone:'Pacific/Honolulu'}).format(d);
   const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
-  const wrap=$('#hs-morning-wrap'),sel=$('#hs-morning'),dateIn=$('#hs-date');
-  let chosen='';
+  const weekEl=$('#hs-week'),dateIn=$('#hs-date'),otherBtn=$('#hs-other');
+  let chosen='',lastWeek=null;
   function plusDays(ymd,n){const [y,m,d]=ymd.split('-').map(Number);return new Date(Date.UTC(y,m-1,d+n,12)).toISOString().slice(0,10);}
   function labelYmd(ymd){const [y,m,d]=ymd.split('-').map(Number);return new Intl.DateTimeFormat('en-US',{timeZone:'UTC',weekday:'short',month:'short',day:'numeric'}).format(new Date(Date.UTC(y,m-1,d,12)));}
-  function buildPicker(defaultYmd){
-    if(!sel) return;
+  const LEAN_SHORT={clearer:'Clearer','slightly-clearer':'Slightly clearer','toss-up':'Toss-up',cloudier:'Cloudier',unknown:'No forecast'};
+  const LEAN_CLASS={clearer:'go','slightly-clearer':'go','toss-up':'verify',cloudier:'stop',unknown:'none'};
+  // Seven mornings as buttons. Before the API answers, the dates alone; afterwards lean, temperature and wind.
+  function buildStrip(week){
+    if(!weekEl) return;
+    if(week?.mornings?.length) lastWeek=week;
     const today=ymdHst(new Date());
-    let html='<option value="">Next sunrise</option>';
-    for(let i=0;i<7;i++){const v=plusDays(today,i);if(v===defaultYmd) continue;html+=`<option value="${v}">${esc(labelYmd(v))}</option>`;}
-    html+='<option value="__other">Another date…</option>';
-    sel.innerHTML=html;
-    if(dateIn){dateIn.min=today;dateIn.max=plusDays(today,365);}
-    if(chosen&&DATE_RE.test(chosen)){
-      if([...sel.options].some(o=>o.value===chosen)) sel.value=chosen;
-      else{sel.value='__other';if(dateIn){dateIn.hidden=false;dateIn.value=chosen;}}
-    }
+    const mornings=lastWeek?.mornings?.length?lastWeek.mornings:Array.from({length:7},(_,i)=>({date:plusDays(today,i),lean:null}));
+    const first=mornings[0]?.date;
+    const active=chosen&&mornings.some(m=>m.date===chosen)?chosen:(chosen?'':first);
+    weekEl.innerHTML=mornings.map((m,i)=>{
+      const [wd,...rest]=labelYmd(m.date).split(', ');
+      const day=m.date===today?'Today':m.date===plusDays(today,1)?'Tomorrow':wd;
+      const lean=m.lean==null?'…':(LEAN_SHORT[m.lean]||'No forecast');
+      const wc=windChillF(m.temperatureF,m.windMph);
+      const t=m.temperatureF!=null?`${Math.round(m.temperatureF)}°${wc!=null&&wc<m.temperatureF?` <small>feels ${wc}°</small>`:''}`:(m.lean==null?'':'<small>No temp yet</small>');
+      const w=m.windMph!=null?`${m.windMph} mph`:'';
+      return `<button type="button" class="day" data-date="${esc(m.date)}" data-lean="${esc(LEAN_CLASS[m.lean]||'none')}" aria-pressed="${m.date===active}">
+        <span class="d-day">${esc(day)}</span><span class="d-date">${esc(rest.join(', '))}</span>
+        <span class="d-lean"><i aria-hidden="true"></i>${esc(lean)}</span><span class="d-temp">${t}</span><span class="d-wind">${esc(w)}</span></button>`;
+    }).join('');
+    if(dateIn){dateIn.min=today;dateIn.max=plusDays(today,365);if(chosen&&!mornings.some(m=>m.date===chosen)){dateIn.hidden=false;dateIn.value=chosen;}}
   }
   function setChosen(v,fromUser){
-    chosen=v&&DATE_RE.test(v)?v:'';
+    const first=lastWeek?.mornings?.[0]?.date;
+    chosen=v&&DATE_RE.test(v)&&v!==first?v:'';
     try{history.replaceState(null,'',chosen?`#date=${chosen}`:location.pathname+location.search);}catch{}
     if(fromUser) event('haleakala_morning_picked',{mode:chosen?'date':'next',days_ahead:chosen?Math.round((Date.parse(chosen)-Date.now())/864e5):0});
+    buildStrip();
     load();
   }
-  sel?.addEventListener('change',()=>{
-    if(sel.value==='__other'){if(dateIn){dateIn.hidden=false;dateIn.focus();}return;}
-    if(dateIn) dateIn.hidden=true;
-    setChosen(sel.value,true);
-  });
+  weekEl?.addEventListener('click',e=>{const b=e.target.closest('button.day');if(b) setChosen(b.dataset.date,true);});
+  otherBtn?.addEventListener('click',()=>{if(dateIn){dateIn.hidden=!dateIn.hidden;if(!dateIn.hidden)dateIn.focus();}});
   dateIn?.addEventListener('change',()=>{if(dateIn.value) setChosen(dateIn.value,true);});
 
   function renderRelease(r,planned){
@@ -71,6 +80,16 @@
       'past':'This sunrise has passed.'
     }[r.status]||'';
     st.textContent=msg;
+    const line=$('#hs-release-line');
+    if(line){
+      const short={
+        'sixty-day-not-open':`Booking for ${when} opens ${r.sixtyDay.label} (60 days ahead).`,
+        'sixty-day-open':`The 60-day release for ${when} is out. More tickets come out ${r.twoDay.label}.`,
+        'two-day-open':`The last release for ${when} is out. Check Recreation.gov now.`,
+        'past':''
+      }[r.status]||'';
+      line.innerHTML=short?`<strong>Reservation:</strong> ${esc(short)} <a href="#hs-release">Dates and rules</a>`:'';
+    }
   }
   function renderClimate(c){
     const sec=$('#hs-climate'); if(!sec) return;
@@ -142,10 +161,10 @@
     document.querySelectorAll('#haleScenarios article').forEach(a=>a.classList.toggle('active',a.dataset.state===state));
     // feel
     const n=d.nws?.nearSunrise;
-    setText('#haleWind',n?.windSpeed?`${n.windSpeed}${n.windDirection?' from the '+n.windDirection:''}`:'Unavailable');
+    setText('#haleWind',n?.windSpeed?`${n.windSpeed}${n.windDirection?' '+n.windDirection:''}`:'Not forecast yet');
     const t=n?.temperature!=null?Number(n.temperature):null;
     const wc=windChillF(t,n?.windMph);
-    setText('#haleFeelsLike',wc!=null?`${wc}°F`:(t!=null?`${t}°${n?.temperatureUnit||'F'}`:'Unavailable'));
+    setText('#haleFeelsLike',wc!=null?`${wc}°F`:(t!=null?`${t}°${n?.temperatureUnit||'F'}`:'Not forecast yet'));
     const pp=d.summary?.precipitationProbability;
     setText('#haleRain',pp==null?'Unavailable':`${Math.round(pp)}%`);
     // recheck
@@ -192,17 +211,18 @@
     renderEvidence(d.evidence||[]);
     renderRelease(d.reservation,d.mode==='planned');
     renderClimate(d.climate);
-    if(d.mode!=='planned') buildPicker(d.date);
+    buildStrip(d.week);
     const p=d.forecastProfile;
     const profile=$('#haleProfile');
     if(profile) profile.innerHTML=p?crossSection(p):'<p class="degraded">Forecast moisture profile unavailable.</p>';
     const above=d.experimental?.aboveCloud;
     setText('#haleAboveCloudState',above?.state||'INSUFFICIENT EVIDENCE');
     setText('#haleAboveCloudText',above?.label||'No above-cloud inference is available.');
-    setText('#haleSunriseTime',fmtClock(d.astronomy?.sunriseIso));
+    setText('#haleSunriseTime',fmtClock(d.astronomy?.sunriseIso).replace(' HST',''));
+    setText('#haleSunriseClock',fmtClock(d.astronomy?.sunriseIso));
     setText('#haleCivilTwilight',fmtClock(d.astronomy?.civilTwilightIso));
     setText('#haleAzimuth',d.astronomy?.azimuthDeg!=null?`${d.astronomy.azimuthDeg}° (${compass(d.astronomy.azimuthDeg)})`:'unavailable');
-    setText('#haleTemperature',d.summary?.temperature||'Unavailable');
+    setText('#haleTemperature',d.summary?.temperature&&d.summary.temperature!=='Unavailable'?d.summary.temperature:'Not forecast yet');
     const hazards=$('#haleHazards');
     if(hazards){
       const alerts=d.nws?.alerts||[];
@@ -210,7 +230,6 @@
     }
     setText('#haleAccess',d.access?.access||'VERIFY');
     setText('#haleReservation',d.access?.reservationRequired?`Required ${d.access?.reservationWindow||'3:00–7:00 a.m. HST'}`:'Verify official NPS rule');
-    setText('#haleAvailability',d.access?.availability==='UNKNOWN'?'Not claimed — check Recreation.gov':d.access?.availability||'Not claimed — check Recreation.gov');
     const imagery=$('#haleImagery');
     if(imagery){
       const im=d.imagery||{};
@@ -252,6 +271,6 @@
     if(a.dataset.track) event(a.dataset.track,{href:a.href});
   });
   try{const m=location.hash.match(/date=(\d{4}-\d{2}-\d{2})/);if(m) chosen=m[1];}catch{}
-  buildPicker('');
+  buildStrip();
   load();
 })();

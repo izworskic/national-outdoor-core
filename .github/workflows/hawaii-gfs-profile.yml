@@ -1,0 +1,71 @@
+name: Hawaii GFS profile
+
+# Every 3 hours, sample NOAA's GFS 0.25 degree humidity at Hawaii summit points (Haleakala) from NOAA's
+# public bucket on AWS and publish a small JSON file as a release asset. The Haleakala sunrise API reads
+# it (lib/hawaii-gfs.mjs). A release asset, not a commit: no Vercel build and no push to main.
+on:
+  schedule:
+    - cron: "41 */3 * * *"
+  push:
+    branches: [main]
+    paths:
+      - scripts/hawaii-gfs/**
+      - lib/hawaii-gfs.mjs
+      - .github/workflows/hawaii-gfs-profile.yml
+  pull_request:
+    paths:
+      - scripts/hawaii-gfs/**
+      - lib/hawaii-gfs.mjs
+      - .github/workflows/hawaii-gfs-profile.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: hawaii-gfs-profile-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  RELEASE_TAG: hawaii-gfs-profile
+  ASSET: hawaii-gfs-profile.json
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install the GRIB decoder
+        run: python -m pip install --disable-pip-version-check eccodes==2.50.0 "numpy>=2,<3"
+      - name: List the forecast times needed
+        run: node scripts/hawaii-gfs/targets.mjs > targets.json
+      - name: Sample GFS
+        shell: bash
+        run: |
+          mkdir -p out
+          python scripts/hawaii-gfs/build_profile.py targets.json "out/${ASSET}" | tee build.json
+      - name: Check the file the API will read
+        run: HAWAII_GFS_FILE="out/${ASSET}" node scripts/hawaii-gfs/check-file.mjs
+      - name: Publish to the release
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release create "$RELEASE_TAG" --prerelease --latest=false \
+              --title "Hawaii GFS profile (auto-updated data)" \
+              --notes "Data file for the Haleakala sunrise tool, replaced every 3 hours by .github/workflows/hawaii-gfs-profile.yml. NOAA GFS 0.25 degree forecast, public domain."
+          fi
+          gh release upload "$RELEASE_TAG" "out/${ASSET}" --clobber
+      - name: Summary
+        if: always()
+        run: |
+          echo '### Hawaii GFS profile' >> "$GITHUB_STEP_SUMMARY"
+          cat build.json >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || echo 'no build output' >> "$GITHUB_STEP_SUMMARY"

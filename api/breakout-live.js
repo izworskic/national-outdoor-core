@@ -29,6 +29,8 @@ module.exports = async function breakoutLiveHandler(req, res) {
         const ymd = payload?.astronomy?.sunriseIso ? hst(payload.astronomy.sunriseIso) : null;
         if (ymd) { payload.date = ymd; payload.reservation = planner.reservationRelease(ymd); payload.climate = planner.climateForMonth(Number(ymd.slice(5,7))); }
       }
+      // Seven-morning strip; reuses the cached GFS file and NWS hourly read, so it adds no new source call.
+      try { payload.week = await planner.buildWeek(); } catch (error) { payload.week = { mornings: [], errors: { week: String(error?.message || error) } }; }
     } else {
       const replacement = await import('../lib/breakout-live-replacements.mjs');
       const normalizers = await import('../lib/breakout-live-value-normalizers.mjs');

@@ -255,3 +255,17 @@ test('payload carries each coast\'s own record for the percentile ruler', async 
     assert.ok(c.record && c.record.p50 <= c.record.p70 && c.record.p70 <= c.record.p90 && c.record.p90 <= c.record.p99, c.id);
   }
 });
+
+test('wind comes from the NWS hourly forecast, not Open-Meteo', async () => {
+  const src = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'lib', 'big-island-coast.mjs'), 'utf8');
+  assert.ok(!/open-meteo/i.test(src));
+  const rows = E.windRowsFromHourly({ properties: { periods: [
+    { startTime: '2026-12-14T08:00:00-10:00', windSpeed: '10 to 15 mph', windDirection: 'ENE' },
+    { startTime: '2026-12-14T09:00:00-10:00', windSpeed: '0 mph', windDirection: '' },
+    { startTime: '2026-12-14T10:00:00-10:00', windSpeed: '', windDirection: 'W' }
+  ] } });
+  assert.equal(rows.length, 2);
+  assert.deepEqual(rows[0], { ms: Date.parse('2026-12-14T18:00:00Z'), mph: 15, dir: 67.5 });
+  assert.equal(rows[1].mph, 0);
+  for (const c of E.COASTS) assert.ok(Array.isArray(c.windPoint), c.id);
+});

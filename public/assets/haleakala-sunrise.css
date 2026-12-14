@@ -65,3 +65,6 @@ body[data-mode="planned"] main.wrap>.release-section,body[data-mode="planned"] m
 .sky-fig{display:none;margin:0 0 12px}.plan-b-fig{max-width:620px;margin:0 0 14px}
 @media(min-width:721px){.hero-photo{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px;align-items:center}.hero-fig img{aspect-ratio:16/9;object-fit:cover;max-height:230px}}
 @media(max-width:720px){.hero-fig{display:none}.sky-fig{display:block}.sky-fig img{aspect-ratio:16/9;object-fit:cover}}
+.week-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 12px;margin-bottom:4px}.week-head .week-label{margin:0}.week-head .week-other{margin:0}
+.week-head .week-more{min-height:36px;padding:4px 0}.week-strip{margin-bottom:8px}
+@media(min-width:721px){.hero-fig img{max-height:190px}}

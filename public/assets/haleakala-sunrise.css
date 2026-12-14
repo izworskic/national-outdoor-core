@@ -55,3 +55,4 @@ body[data-mode="planned"] main.wrap>.release-section,body[data-mode="planned"] m
 .fresh-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;margin-top:12px}.fresh-row .fresh{margin:0}.fresh-row .refresh{padding:7px 12px;font-size:13px}
 .haleakala .live-card .status{font-size:13px;letter-spacing:.06em}
 @media(max-width:560px){.haleakala .lede{font-size:16px}.haleakala .live-card .headline{font-size:15px;margin:4px 0 0}.haleakala h1{font-size:28px;margin:4px 0 8px}.week-label{margin-bottom:6px}.haleakala .live-card{padding:14px}}
+@media(min-width:721px){.haleakala .hero{padding:12px 0 6px}.haleakala h1{font-size:clamp(32px,4vw,44px);margin:6px 0 10px}.haleakala .lede{font-size:18px}.haleakala .crumbs{margin:14px 0 4px}}

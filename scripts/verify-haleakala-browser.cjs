@@ -76,7 +76,7 @@ async function main(){
         await third.click();
         await page.waitForFunction(dt=>document.querySelector(`#hs-week button[data-date="${dt}"]`)?.getAttribute('aria-pressed')==='true'&&!/Checking/.test(document.querySelector('#liveStatus').textContent),thirdDate,{timeout:30000});
         need((await page.evaluate(()=>location.hash)).includes(thirdDate),`${d.name}: chosen morning kept in the address`);
-        need(/Sunrise on/.test(await page.locator('#liveEyebrow').innerText()),`${d.name}: planned morning labelled`);
+        need(/sunrise on/i.test(await page.locator('#liveEyebrow').innerText()),`${d.name}: planned morning labelled`);
         shot(`${d.name}-third-morning`,await page.screenshot({type:'jpeg',quality:65}));
         await days.nth(0).click();
         await page.waitForFunction(()=>document.querySelector('#hs-week button.day')?.getAttribute('aria-pressed')==='true'&&!/Checking/.test(document.querySelector('#liveStatus').textContent),null,{timeout:30000});

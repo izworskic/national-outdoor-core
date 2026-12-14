@@ -28,17 +28,21 @@
   const ymdHst=d=>new Intl.DateTimeFormat('en-CA',{timeZone:'Pacific/Honolulu'}).format(d);
   const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
   const weekEl=$('#hs-week'),dateIn=$('#hs-date'),otherBtn=$('#hs-other');
-  let chosen='',lastWeek=null;
+  let chosen='',lastWeek=null,loadFailed=false;
+  // Sunrise is about 6:20 to 7:00 a.m. HST all year; after 7 a.m. the next sunrise is tomorrow's.
+  const firstMorning=()=>{const now=new Date(),h=Number(new Intl.DateTimeFormat('en-US',{timeZone:'Pacific/Honolulu',hour:'numeric',hourCycle:'h23'}).format(now));const t=ymdHst(now);return h>=7?plusDays(t,1):t;};
   function plusDays(ymd,n){const [y,m,d]=ymd.split('-').map(Number);return new Date(Date.UTC(y,m-1,d+n,12)).toISOString().slice(0,10);}
   function labelYmd(ymd){const [y,m,d]=ymd.split('-').map(Number);return new Intl.DateTimeFormat('en-US',{timeZone:'UTC',weekday:'short',month:'short',day:'numeric'}).format(new Date(Date.UTC(y,m-1,d,12)));}
   const LEAN_SHORT={clearer:'Clearer','slightly-clearer':'Slightly clearer','toss-up':'Toss-up',cloudier:'Cloudier',unknown:'No forecast'};
+  const leanState=l=>l==='cloudier'?'stop':l==='toss-up'||l==='unknown'?'verify':'go';
   const LEAN_CLASS={clearer:'go','slightly-clearer':'go','toss-up':'verify',cloudier:'stop',unknown:'none'};
   // Seven mornings as buttons. Before the API answers, the dates alone; afterwards lean, temperature and wind.
   function buildStrip(week){
     if(!weekEl) return;
     if(week?.mornings?.length) lastWeek=week;
     const today=ymdHst(new Date());
-    const mornings=lastWeek?.mornings?.length?lastWeek.mornings:Array.from({length:7},(_,i)=>({date:plusDays(today,i),lean:null}));
+    const start=firstMorning();
+    const mornings=lastWeek?.mornings?.length?lastWeek.mornings:Array.from({length:7},(_,i)=>({date:plusDays(start,i),lean:loadFailed?'unknown':null}));
     const first=mornings[0]?.date;
     const active=chosen&&mornings.some(m=>m.date===chosen)?chosen:(chosen?'':first);
     weekEl.innerHTML=mornings.map((m,i)=>{
@@ -181,6 +185,7 @@
     }
   }
   function render(d){
+    loadFailed=false;
     renderPlace(d);
     const decision=d.decision||{};
     const state=decision.state||'UNCERTAIN';
@@ -194,26 +199,27 @@
       setText('#livePlain',LEAN[decision.outlook.lean]||PLAIN.UNCERTAIN);
       status.textContent=Number.isFinite(sr)&&win?`FORECAST LEAN · FULL CALL FROM ${fmtClock(new Date(sr-win*3600000).toISOString()).toUpperCase()}`:'FORECAST LEAN';
       headline.textContent=decision.outlook.headline;
-      if(card) card.dataset.state=decision.outlook.lean==='cloudier'?'stop':decision.outlook.lean==='toss-up'||decision.outlook.lean==='unknown'?'verify':'go';
+      if(card) card.dataset.state=leanState(decision.outlook.lean);
     }
+    if(state==='OUTLOOK'&&card&&decision.outlook) card.dataset.state=leanState(decision.outlook.lean);
     const rows=d.mode==='planned'
       ?[['Sunrise',d.astronomy?.sunriseIso?fmtHst(d.astronomy.sunriseIso).replace(/^[A-Za-z]+,\s*/,''):'Unavailable'],
         ...(d.decision?.outlook?[['Air at the summit',d.summary?.summitMoisture||'Unknown'],['Wind',d.summary?.wind||'Unavailable'],['Forecast temperature',d.summary?.temperature||'Unavailable']]:[]),
         ['Confidence',decision.confidence==='NONE'?'None this far out':decision.confidence||'LOW']]
-      :[['Sunrise',d.astronomy?.sunriseIso?fmtHst(d.astronomy.sunriseIso).replace(/^[A-Za-z]+,\s*/,''):'Unavailable'],
-        ['Air at the summit',d.summary?.summitMoisture||'Unknown'],
-        ['Humidity trend',d.summary?.trend||'Unknown'],
-        ['Wind',d.summary?.wind||'Unavailable'],
+      :[['Air at the summit',d.summary?.summitMoisture||'Unknown'],
+        ['Summit humidity trend',d.summary?.trend||'Unknown'],
         ['Confidence',decision.confidence||'LOW']];
     facts.innerHTML=rows.map(([label,value])=>`<div class="fact"><span>${esc(label)}</span><strong>${esc(value)}</strong></div>`).join('');
     const obs=d.freshness?.summitObservationMinutes;
     const img=d.freshness?.allSkyMinutes;
     fresh.textContent=`Updated ${fmtHst(d.updated)}${obs!=null?` · summit humidity ${obs} min old`:''}${img!=null?` · all-sky ${img} min old`:''}`;
-    setText('#haleAction',decision.action);
+    const forecastOnly=d.mode!=='planned'&&state==='UNCERTAIN'&&decision.observationUsedForDecision===false&&decision.outlook;
+    const FORECAST_ACTION={clearer:'So far the forecast supports keeping your plan.','slightly-clearer':'So far the forecast leans your way, but only slightly.','toss-up':'The forecast does not lean either way yet.',cloudier:'Plan for cloud or fog. Reservations are not refunded for weather.',unknown:'There is no forecast lean yet.'};
+    setText('#haleAction',forecastOnly?(FORECAST_ACTION[decision.outlook.lean]||decision.action):decision.action);
     const ag=$('#haleAgreement');
     if(ag){ag.hidden=d.mode==='planned';ag.textContent=decision.sourceAgreement==='DISAGREE'?'Sources disagree — confidence is constrained.':'No major source conflict detected.';}
     const reasons=$('#haleReasons');
-    if(reasons) reasons.innerHTML=(decision.reasons||[]).map(x=>`<li>${esc(x)}</li>`).join('');
+    if(reasons) reasons.innerHTML=(forecastOnly?[decision.outlook.headline,decision.outlook.note]:(decision.reasons||[])).map(x=>`<li>${esc(x)}</li>`).join('');
     const cautions=$('#haleCautions');
     if(cautions) cautions.innerHTML=(decision.cautions||[]).map(x=>`<li>${esc(x)}</li>`).join('');
     renderEvidence(d.evidence||[]);
@@ -268,6 +274,8 @@
       setText('#livePlain','Live evidence is unavailable right now');
       headline.textContent='Live evidence is unavailable. This page will not substitute a generic weather guess.';
       facts.innerHTML='';
+      loadFailed=true;buildStrip();
+      for(const id of ['#haleSunriseTime','#haleTemperature','#haleFeelsLike','#haleWind']) setText(id,'Unavailable');
       fresh.textContent='Use the official NPS, NWS and LCO links below before committing.';
       if(err){err.hidden=false;err.textContent=`Live evidence unavailable: ${e.message}`;}
       event('haleakala_decision_error',{message:String(e.message||e).slice(0,120)});

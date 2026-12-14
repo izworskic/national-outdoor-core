@@ -36,7 +36,8 @@
     return `<div class="kv-days" role="list">${cells.join('')}</div>`;
   }
 
-  function calNote(today, w, call) {
+  function calNote(today, w, call, hvo) {
+    if (!hvo) return 'Without the USGS update there is no forecast window to show. Try Refresh, or the USGS page.';
     if (!w) return call.state === 'GO' ? 'Fountaining is under way now.' : 'The latest USGS update gives no date range for the next episode.';
     const len = dayNum(w.end) - dayNum(w.start) + 1;
     if (today < w.start) { const d = dayNum(w.start) - dayNum(today); return `The window opens in ${d} day${d === 1 ? '' : 's'} and runs ${len} day${len === 1 ? '' : 's'}.`; }
@@ -109,7 +110,7 @@
     $('#kvHeadline').textContent = c.headline;
     $('#kvPlain').textContent = c.plain;
     $('#kvCal').innerHTML = calendar(data.today, w);
-    $('#kvCalNote').textContent = calNote(data.today, w, c);
+    $('#kvCalNote').textContent = calNote(data.today, w, c, hvo);
     const last = h.episodes[h.episodes.length - 1];
     $('#kvSince').innerHTML = h.daysSinceLast != null ? `${Math.floor(h.daysSinceLast)} days <em>(ep. ${last.n})</em>` : 'Not in the record';
     $('#kvTypical').innerHTML = `${Math.round(st.medianIntervalDays)} days <em>(median)</em>`;
@@ -157,7 +158,9 @@
       if (!json || json.ok === false) throw new Error('Live source unavailable');
       if (!hit) keep(json);
       data = json; lastLoaded = Date.now();
-      $('#kvError').hidden = true;
+      const err = $('#kvError');
+      err.hidden = !json.errors?.hvo;
+      if (json.errors?.hvo) err.textContent = `The USGS update could not be read (${json.errors.hvo}). The USGS Kīlauea updates page has the forecast window in words.`;
       render();
       event('kilauea_watch_loaded', { state: json.call.state });
     } catch (e) {

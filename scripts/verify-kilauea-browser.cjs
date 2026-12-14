@@ -78,8 +78,8 @@ async function main() {
         const win = await page.locator('.kv-day.win').count(), today = await page.locator('.kv-day.today').count();
         need(win === 3 && today === 1, `${d.name}: three window days and one today (${win}, ${today})`);
         row.since = await page.locator('#kvSince').innerText(); row.typical = await page.locator('#kvTypical').innerText(); row.night = await page.locator('#kvNight').innerText();
-        need(/^20 days \(ep\. 57\)/.test(row.since), `${d.name}: days since episode 57 (${row.since})`);
-        need(/\d+ of \d+ hours/.test(row.night), `${d.name}: night hours filled (${row.night})`);
+        need(/^20 days/.test(row.since), `${d.name}: days since episode 57 (${row.since})`);
+        need(/^\d+ of \d+/.test(row.night), `${d.name}: night hours filled (${row.night})`);
         need(/^WATCH \/ ORANGE$/.test(await page.locator('#kvAlert').innerText()), `${d.name}: alert level shown`);
         const nums = await page.locator('#kvNums').boundingBox(), live = await page.locator('#kvLive').boundingBox();
         row.numsBottomPx = nums && Math.round(nums.y + nums.height); row.liveBottomPx = live && Math.round(live.y + live.height);

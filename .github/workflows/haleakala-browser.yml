@@ -1,0 +1,63 @@
+name: Haleakala sunrise browser QA
+# Renders the page before (main) and after (this branch) at 390 and 1366 px with the real API handler.
+# Screenshots go to the job log (SHOT lines, base64 JPEG) and an artifact. Runs on GitHub only: no Vercel build.
+on:
+  pull_request:
+    paths:
+      - 'lib/haleakala-*.mjs'
+      - 'lib/hawaii-gfs.mjs'
+      - 'api/breakout-live.js'
+      - 'public/assets/haleakala-sunrise.*'
+      - 'scripts/generate-haleakala-sunrise-page.mjs'
+      - 'scripts/hawaii-gfs/**'
+      - 'scripts/verify-haleakala-browser.cjs'
+      - '.github/workflows/haleakala-browser.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: .baseline
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build the GFS profile file this branch reads
+        run: |
+          python -m pip install --disable-pip-version-check eccodes==2.50.0 "numpy>=2,<3"
+          node scripts/hawaii-gfs/targets.mjs > targets.json
+          python scripts/hawaii-gfs/build_profile.py targets.json "$RUNNER_TEMP/hawaii-gfs-profile.json"
+          echo "HAWAII_GFS_FILE=$RUNNER_TEMP/hawaii-gfs-profile.json" >> "$GITHUB_ENV"
+      - name: Generate both pages
+        run: |
+          node scripts/generate-haleakala-sunrise-page.mjs
+          (cd .baseline && node scripts/generate-haleakala-sunrise-page.mjs)
+      - name: Install isolated Chromium harness
+        run: |
+          mkdir -p /tmp/hale-playwright
+          npm install --prefix /tmp/hale-playwright --no-save --ignore-scripts playwright@1.58.2
+          echo "NODE_PATH=/tmp/hale-playwright/node_modules" >> "$GITHUB_ENV"
+          echo "CHROME_PATH=$(command -v google-chrome || command -v chromium-browser)" >> "$GITHUB_ENV"
+      - name: Render main (before)
+        continue-on-error: true
+        run: node scripts/verify-haleakala-browser.cjs .baseline/public .baseline/api/breakout-live.js before
+      - name: Render this branch (after) and check it
+        run: node scripts/verify-haleakala-browser.cjs public api/breakout-live.js after
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: haleakala-browser
+          path: artifacts/haleakala-browser/
+          retention-days: 14
+          if-no-files-found: warn

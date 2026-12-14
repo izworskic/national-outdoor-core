@@ -28,7 +28,16 @@ module.exports = async function breakoutLiveHandler(req, res) {
         payload = await haleakala.buildHaleakalaSunrise();
         const ymd = payload?.astronomy?.sunriseIso ? hst(payload.astronomy.sunriseIso) : null;
         if (ymd) { payload.date = ymd; payload.reservation = planner.reservationRelease(ymd); payload.climate = planner.climateForMonth(Number(ymd.slice(5,7))); }
+        // Before the 8-hour sensor window the call abstains; give the forecast-only lean alongside it so the
+        // evening-before visitor gets the same kind of answer as any other morning. The state is unchanged.
+        const fp = payload?.forecastProfile, dec = payload?.decision;
+        if (dec && dec.state === 'UNCERTAIN' && dec.observationUsedForDecision === false && fp) {
+          const lead = (Date.parse(payload.astronomy.sunriseIso) - Date.now()) / 3600000;
+          dec.outlook = planner.outlookFor({ row: { rh850: fp.rh850, rh700: fp.rh700, rh600: fp.rh600 } }, lead);
+        }
       }
+      // Seven-morning strip; reuses the cached GFS file and NWS hourly read, so it adds no new source call.
+      try { payload.week = await planner.buildWeek(); } catch (error) { payload.week = { mornings: [], errors: { week: String(error?.message || error) } }; }
     } else {
       const replacement = await import('../lib/breakout-live-replacements.mjs');
       const normalizers = await import('../lib/breakout-live-value-normalizers.mjs');

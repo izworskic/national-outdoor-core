@@ -102,7 +102,7 @@
       return `<button type="button" role="listitem" class="mk-day${sel ? ' on' : ''}" data-date="${esc(n.date)}" data-state="${esc(n.state)}" aria-pressed="${sel}" aria-label="${esc(labelYmd(n.date))}: ${esc(WEEK_STATE[n.state] || n.state)}. Sunset ${esc(HALF[n.sunset] || '')}, stars ${esc(HALF[n.stars] || '')}, ${esc(WEEK_MOON[n.moon] || '')}${isBest ? '. Best evening this week' : ''}">
         <small>${esc(day)}</small>
         <b>${esc(WEEK_STATE[n.state] || n.state)}</b>
-        <span>Sun ${esc(HALF[n.sunset] || '—')}</span>
+        <span>Sunset ${esc(HALF[n.sunset] || "—")}</span>
         <span>Stars ${esc(HALF[n.stars] || '—')}</span>
         <em data-moon="${esc(n.moon || '')}">${esc(WEEK_MOON[n.moon] || '')}</em>
         ${isBest ? '<i>Best</i>' : ''}

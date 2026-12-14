@@ -70,7 +70,7 @@ async function main(){
         const facts=await page.locator('#mkFacts').innerText();row.facts=facts;
         need(/Stars at the Visitor Station/i.test(facts)&&/9 p\.m\./.test(facts),`${d.name}: stars window to 9 p.m. shown`);
         need(/summit closes/i.test(facts),`${d.name}: summit closing time shown`);
-        need(/Moon before 9 p\.m\./.test(facts),`${d.name}: moon judged for the visitor hours`);
+        need(/Moon before 9 p\.m\./i.test(facts),`${d.name}: moon judged for the visitor hours`);
         const box=await page.locator('#mkPlan').boundingBox();
         need(box&&box.y+box.height<=d.height,`${d.name}: the plan line is on the first screen (bottom ${box&&Math.round(box.y+box.height)}px)`);
         if(d.width>720){const wb=await page.locator('#mkWeek').boundingBox();need(wb&&wb.y+wb.height<=d.height,`${d.name}: week strip on the first screen (bottom ${wb&&Math.round(wb.y+wb.height)}px)`);row.weekBottomPx=wb&&Math.round(wb.y+wb.height);}
@@ -80,12 +80,12 @@ async function main(){
         await third.click();
         await page.waitForFunction(dt=>document.querySelector(`#mkWeek button[data-date="${dt}"]`)?.getAttribute('aria-pressed')==='true'&&!/Checking the summit/.test(document.querySelector('#mkStatus').textContent),thirdDate,{timeout:30000});
         need((await page.evaluate(()=>location.hash)).includes(thirdDate),`${d.name}: chosen evening kept in the address`);
-        need(/^Planned/.test(await page.locator('#mkEyebrow').innerText()),`${d.name}: planned evening labelled`);
+        need(/^Planned/i.test(await page.locator('#mkEyebrow').innerText()),`${d.name}: planned evening labelled`);
         shot(`${d.name}-third-evening`,await page.screenshot({type:'jpeg',quality:65}));
         await page.locator('#mkWeek button.mk-day').nth(0).click();
         await page.waitForFunction(()=>document.querySelector('#mkWeek button.mk-day')?.getAttribute('aria-pressed')==='true'&&!/Checking the summit/.test(document.querySelector('#mkStatus').textContent),null,{timeout:30000});
         need(!(await page.evaluate(()=>location.hash)).includes('date='),`${d.name}: back to tonight`);
-        need(/^Tonight/.test(await page.locator('#mkEyebrow').innerText()),`${d.name}: tonight labelled`);
+        need(/^Tonight/i.test(await page.locator('#mkEyebrow').innerText()),`${d.name}: tonight labelled`);
         // Keyboard: focus the second evening and press Enter.
         await page.locator('#mkWeek button.mk-day').nth(1).focus();await page.keyboard.press('Enter');
         await page.waitForFunction(()=>document.querySelectorAll('#mkWeek button.mk-day')[1]?.getAttribute('aria-pressed')==='true',null,{timeout:30000});

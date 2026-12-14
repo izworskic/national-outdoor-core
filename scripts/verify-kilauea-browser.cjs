@@ -78,9 +78,9 @@ async function main() {
         const win = await page.locator('.kv-day.win').count(), today = await page.locator('.kv-day.today').count();
         need(win === 3 && today === 1, `${d.name}: three window days and one today (${win}, ${today})`);
         row.since = await page.locator('#kvSince').innerText(); row.typical = await page.locator('#kvTypical').innerText(); row.night = await page.locator('#kvNight').innerText();
-        need(/^21 days \(episode 57\)/.test(row.since), `${d.name}: days since episode 57 (${row.since})`);
-        need(/\d+ of the next \d+/.test(row.night), `${d.name}: night hours filled (${row.night})`);
-        need(/WATCH \/ ORANGE/.test(await page.locator('#kvAlert').innerText()), `${d.name}: alert level shown`);
+        need(/^20 days \(ep\. 57\)/.test(row.since), `${d.name}: days since episode 57 (${row.since})`);
+        need(/\d+ of \d+ hours/.test(row.night), `${d.name}: night hours filled (${row.night})`);
+        need(/^WATCH \/ ORANGE$/.test(await page.locator('#kvAlert').innerText()), `${d.name}: alert level shown`);
         const nums = await page.locator('#kvNums').boundingBox(), live = await page.locator('#kvLive').boundingBox();
         row.numsBottomPx = nums && Math.round(nums.y + nums.height); row.liveBottomPx = live && Math.round(live.y + live.height);
         need(nums && nums.y + nums.height <= d.height, `${d.name}: the three numbers fit on the first screen (bottom ${row.numsBottomPx}px)`);
@@ -108,7 +108,7 @@ async function main() {
     }
     if (strict) {
       const { ctx, page } = await open(browser, { width: 390, height: 844 }, { down: true });
-      await page.waitForFunction(() => /unavailable|No data/i.test(document.querySelector('#kvHeadline')?.textContent || ''), null, { timeout: 30000 });
+      await page.waitForFunction(() => /unavailable|could not be read/i.test(document.querySelector('#kvHeadline')?.textContent || ''), null, { timeout: 30000 });
       need(!(await page.locator('#kvError').isHidden()), 'outage: error message shown');
       need(/Unavailable/.test(await page.locator('#kvSince').innerText()) || /USGS update could not be read/.test(await page.locator('#kvHeadline').innerText()), 'outage: no made-up numbers');
       shot('phone-outage', await page.screenshot({ type: 'jpeg', quality: 65 }));

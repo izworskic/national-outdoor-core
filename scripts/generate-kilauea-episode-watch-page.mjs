@@ -68,9 +68,9 @@ const html = `<!doctype html>
 <div class="kv-cal" id="kvCal" aria-label="Days around the USGS forecast window"></div>
 <p class="kv-calnote" id="kvCalNote"></p>
 <div class="kv-nums" id="kvNums">
-<div><span>Since the last episode ended</span><strong id="kvSince">&hellip;</strong></div>
-<div><span>Typical gap in 2026</span><strong id="kvTypical">&hellip;</strong></div>
-<div><span>Clear night hours at the overlook</span><strong id="kvNight">&hellip;</strong></div>
+<div><span>Since the last episode</span><strong id="kvSince">&hellip;</strong></div>
+<div><span>Typical gap</span><strong id="kvTypical">&hellip;</strong></div>
+<div><span>Clear night at the overlook</span><strong id="kvNight">&hellip;</strong></div>
 </div>
 <div class="kv-actions">
 <a class="kv-btn primary" id="kvLive" href="https://www.youtube.com/@usgs/streams" rel="noopener" data-track="kilauea_livestream">Watch the USGS livestream</a>

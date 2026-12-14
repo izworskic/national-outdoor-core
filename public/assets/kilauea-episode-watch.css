@@ -34,7 +34,7 @@
 .kv-nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:8px 0 14px}
 .kv-nums div{background:#f6f3eb;border-radius:12px;padding:10px 12px;min-width:0}
 .kv-nums span{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:800}
-.kv-nums strong{display:block;font-size:clamp(17px,2.2vw,21px);line-height:1.2;margin-top:3px}
+.kv-nums strong{display:block;font-size:clamp(17px,2.2vw,21px);line-height:1.2;margin-top:3px}.kv-nums em{font-style:normal;font-weight:600;color:var(--muted);font-size:.8em}
 .kv-actions{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
 .kv-btn{display:inline-flex;align-items:center;min-height:44px;padding:9px 15px;border-radius:999px;border:1px solid #bfd0c7;background:#edf4f0;color:#174a38;font-weight:800;text-decoration:none}
 .kv-btn.primary{background:#b8321b;border-color:#b8321b;color:#fff}
@@ -50,4 +50,4 @@
 .kilaueawatch .method-details>summary{cursor:pointer;font-weight:800;font-size:17px;padding:14px 0;min-height:44px}
 .kilaueawatch .method-details[open]>summary{border-bottom:1px solid var(--line);margin-bottom:8px}
 .kilaueawatch .method-details .bd-method,.kilaueawatch .method-details .bd-sources{margin:18px 0}
-@media(max-width:640px){.kv-nums{grid-template-columns:1fr 1fr}.kv-nums div:last-child{grid-column:1/-1}.kv-day{width:54px}.kv-day b{font-size:19px}.kilaueawatch .kv-hero{margin-top:6px}.kilaueawatch .kv-hero .eyebrow{display:none}.kv-reasons{font-size:14px}.kv-btn{flex:1 1 auto;justify-content:center}}
+@media(max-width:640px){.kilaueawatch .crumbs{display:none}.kv-nums{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.kv-nums div{padding:8px}.kv-nums span{font-size:10px;letter-spacing:.03em}.kv-nums strong{font-size:16px}.kv-nums em{display:none}.kv-day{width:52px;padding:4px 2px 5px}.kv-day b{font-size:18px}.kilaueawatch .kv-hero{margin-top:8px;padding:16px 16px 22px}.kilaueawatch .kv-hero .eyebrow,.kilaueawatch .kv-hero .lede{display:none}.kilaueawatch .kv-hero h1{font-size:27px;margin:0}.kv-card{padding:16px}.kv-card .status{font-size:22px}.kv-card .bd-plain{font-size:15px}.kv-calnote{font-size:15px;margin:4px 0 8px}.kv-reasons{font-size:14px}.kv-btn{flex:1 1 auto;justify-content:center}}

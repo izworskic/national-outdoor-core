@@ -58,7 +58,8 @@ Same-agent three-hat scores (EVS = .25U + .20D + .20V + .15I + .10C + .10R):
 | | Utility | Decision | Visual | Interaction | Communication | Return | EVS |
 |---|---|---|---|---|---|---|---|
 | Before (main) | 80 | 74 | 72 | 74 | 72 | 78 | 75.3 |
-| After | 90 | 90 | 85 | 88 | 86 | 86 | 87.9 |
+| After, first pass | 90 | 90 | 85 | 88 | 86 | 86 | 87.9 |
+| After, photo pass | 91 | 90 | 90 | 90 | 88 | 89 | 89.9 |
 
 Before: the first screen led with "Not enough evidence to call it" the evening before, sunrise and wind were small facts,
 mornings were a drop-down, the page ran long with three overlapping evidence sections, and the monthly base rate was
@@ -70,3 +71,15 @@ Below 90. Thinnest: Visual 85 (no photograph of the place; the card grid is clos
 Communication 86 (phone page still about 9,900 px, mostly FAQ and plan sections). Next lifts: a rights-cleared NPS
 photograph of the summit at sunrise (public domain, needs a CI fetch because nps.gov and Commons are blocked from
 agent sessions), and folding the FAQ behind the plan sections on phones.
+
+## Photo pass (owner: "Add the photo first", Dec 14 2026)
+
+Two National Park Service photos, public domain (`docs/HALEAKALA_PHOTO_CREDITS.md`): summit sunrise over a sea of
+cloud (desktop hero beside the heading; phone heading background with credit) and sunrise from Kalahaku Overlook
+(plan B section). FAQ became tap-to-open questions (phone page 9,903 to about 9,160 px). "Another date" moved beside the
+strip label. "Share this morning" copies or shares a link that opens on the chosen morning.
+
+Renders at head 3aebfbb: summit numbers end at 809 px on 390x844 and 807 px on 1366x900; photo loads with credit; A-B-A,
+keyboard, API down and no-JavaScript checks pass. Score 89.9, a tenth short of 90 under the no-rounding rule.
+Thinnest: Communication 88 (the reservation status appears both on the first screen and in its own section, and the
+phone page is still long). Next lift if wanted: drop the duplicate reservation status line from the section.

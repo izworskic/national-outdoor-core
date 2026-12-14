@@ -1,8 +1,8 @@
 name: Hawaii GFS profile
 
-# Every 3 hours, sample NOAA's GFS 0.25 degree humidity at Hawaii summit points (Haleakala) from NOAA's
-# public bucket on AWS and publish a small JSON file as a release asset. The Haleakala sunrise API reads
-# it (lib/hawaii-gfs.mjs). A release asset, not a commit: no Vercel build and no push to main.
+# Every 3 hours, sample NOAA's GFS 0.25 degree forecast at Hawaii summit points (Haleakala, Maunakea) from
+# NOAA's public bucket on AWS and publish a small JSON file as a release asset. The Haleakala sunrise and
+# Mauna Kea Tonight APIs read it (lib/hawaii-gfs.mjs). A release asset, not a commit: no Vercel build and no push to main.
 on:
   schedule:
     - cron: "41 */3 * * *"
@@ -11,11 +11,13 @@ on:
     paths:
       - scripts/hawaii-gfs/**
       - lib/hawaii-gfs.mjs
+      - lib/mauna-kea.mjs
       - .github/workflows/hawaii-gfs-profile.yml
   pull_request:
     paths:
       - scripts/hawaii-gfs/**
       - lib/hawaii-gfs.mjs
+      - lib/mauna-kea.mjs
       - .github/workflows/hawaii-gfs-profile.yml
   workflow_dispatch:
 
@@ -61,7 +63,7 @@ jobs:
           if ! gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
             gh release create "$RELEASE_TAG" --prerelease --latest=false \
               --title "Hawaii GFS profile (auto-updated data)" \
-              --notes "Data file for the Haleakala sunrise tool, replaced every 3 hours by .github/workflows/hawaii-gfs-profile.yml. NOAA GFS 0.25 degree forecast, public domain."
+              --notes "Data file for the Haleakala sunrise and Mauna Kea Tonight tools, replaced every 3 hours by .github/workflows/hawaii-gfs-profile.yml. NOAA GFS 0.25 degree forecast, public domain."
           fi
           gh release upload "$RELEASE_TAG" "out/${ASSET}" --clobber
       - name: Summary

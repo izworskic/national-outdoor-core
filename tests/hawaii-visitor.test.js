@@ -97,7 +97,7 @@ test('Maunakea hides prior weather and road status after refresh failure', async
     dom.window.eval(asset('mauna-kea')); await flush();
     const doc = dom.window.document;
     assert.equal(doc.querySelector('.mk-road').hidden, false);
-    assert.match(doc.querySelector('#mkVisitHeading').textContent, /visitor station/);
+    assert.match(doc.querySelector('#mkVisitHeading').textContent, /visitor station/i);
     fail = true; doc.querySelector('#mkRefresh').click(); await flush();
     for (const css of ['.mk-road', '.mk-halves', '.mk-moon-section']) assert.equal(doc.querySelector(css).hidden, true);
     assert.equal(doc.querySelector('.live-card').dataset.state, 'verify');

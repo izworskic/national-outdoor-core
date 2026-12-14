@@ -2,7 +2,8 @@
   const root = document.querySelector('[data-tool-id="kilauea-episode-watch"]');
   if (!root) return;
   const TZ = 'Pacific/Honolulu';
-  const $ = (s) => document.querySelector(s);
+  // A missing element (an older copy of the page HTML) gets a detached stand-in, so the rest still renders.
+  const $ = (s) => document.querySelector(s) || document.createElement('div');
   const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const event = (name, d = {}) => { try { window.va?.('event', { name, data: d }); window.gtag?.('event', name, d); } catch {} };
   const stamp = (iso) => iso ? new Intl.DateTimeFormat('en-US', { timeZone: TZ, weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' }).format(new Date(iso)) : 'unavailable';

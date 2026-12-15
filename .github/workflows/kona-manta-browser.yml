@@ -1,0 +1,53 @@
+name: Kona manta night browser QA
+# Renders the Kona manta night page before (main) and after (this branch) at 390 and 1366 px with the real API handler.
+# Screenshots go to the job log (SHOT lines, base64 JPEG) and an artifact. Runs on GitHub only: no Vercel build.
+on:
+  pull_request:
+    paths:
+      - 'lib/kona-manta-night.mjs'
+      - 'lib/big-island-coast.mjs'
+      - 'api/kona-manta-ray-night.js'
+      - 'public/assets/kona-manta-ray-night.*'
+      - 'scripts/generate-kona-manta-ray-night-page.mjs'
+      - 'scripts/verify-kona-manta-browser.cjs'
+      - '.github/workflows/kona-manta-browser.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: .baseline
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Generate both pages
+        run: |
+          node scripts/generate-kona-manta-ray-night-page.mjs
+          (cd .baseline && node scripts/generate-kona-manta-ray-night-page.mjs)
+      - name: Install isolated Chromium harness
+        run: |
+          mkdir -p /tmp/mn-playwright
+          npm install --prefix /tmp/mn-playwright --no-save --ignore-scripts playwright@1.58.2
+          echo "NODE_PATH=/tmp/mn-playwright/node_modules" >> "$GITHUB_ENV"
+          echo "CHROME_PATH=$(command -v google-chrome || command -v chromium-browser)" >> "$GITHUB_ENV"
+      - name: Render main (before)
+        continue-on-error: true
+        run: node scripts/verify-kona-manta-browser.cjs .baseline/public .baseline/api/kona-manta-ray-night.js before
+      - name: Render this branch (after) and check it
+        run: node scripts/verify-kona-manta-browser.cjs public api/kona-manta-ray-night.js after
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kona-manta-browser
+          path: artifacts/kona-manta-browser/
+          retention-days: 14
+          if-no-files-found: warn

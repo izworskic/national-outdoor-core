@@ -2,12 +2,24 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { MANTA_CLIMATOLOGY } from '../lib/kona-manta-climatology.mjs';
+import { THRESHOLDS } from '../lib/kona-manta-night.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..');
 const out = path.join(root, 'public', 'national-tools', 'kona-manta-ray-night', 'index.html');
 fs.mkdirSync(path.dirname(out), { recursive: true });
 
+// Site comparison from the 2016-2025 evening record: typical wave, a rough-1-in-10 wave, and the share of evenings the
+// sea rule alone would have rated Watch or worse (percentile and height floor both met).
+const siteRow = (id, label) => {
+  const q = MANTA_CLIMATOLOGY[id].hsQuantiles;
+  const flagged = q.findIndex((v, i) => i >= THRESHOLDS.modelModeratePct && v >= THRESHOLDS.seaMinModerateM);
+  const share = flagged < 0 ? 0 : 100 - flagged;
+  const ft = (m) => (m * 3.28084).toFixed(1);
+  return `<tr><th scope="row">${label}</th><td>${q[50].toFixed(2)} m (${ft(q[50])} ft)</td><td>${q[90].toFixed(2)} m (${ft(q[90])} ft)</td><td>${share === 0 ? 'almost never' : `about ${share} in 100`}</td></tr>`;
+};
+const siteTable = siteRow('garden-eel-cove', 'Garden Eel Cove') + siteRow('manta-village', 'Manta Village');
 const canonical = 'https://chrisizworski.com/national-tools/kona-manta-ray-night/';
 const title = 'Kona Manta Night Snorkel: Is the Sea Calm? | Chris Izworski';
 const description = 'Is the sea calm enough for a Kona manta ray night snorkel? Swell, wind, rain and alerts at both manta sites, and the calmest of the next four nights.';
@@ -16,7 +28,7 @@ const jsonLd = JSON.stringify({
   '@graph': [
     { '@type': 'WebSite', '@id': 'https://chrisizworski.com/#website', url: 'https://chrisizworski.com/', name: 'Chris Izworski' },
     { '@type': 'WebApplication', '@id': `${canonical}#app`, name: 'Kona Manta Night Snorkel Conditions', applicationCategory: 'TravelApplication', operatingSystem: 'Any', url: canonical, description },
-    { '@type': 'WebPage', '@id': `${canonical}#page`, url: canonical, name: 'Kona Manta Night Snorkel Conditions', isPartOf: { '@id': 'https://chrisizworski.com/#website' }, mainEntity: { '@id': `${canonical}#app` }, dateModified: '2026-10-22', inLanguage: 'en-US' }
+    { '@type': 'WebPage', '@id': `${canonical}#page`, url: canonical, name: 'Kona Manta Night Snorkel Conditions', isPartOf: { '@id': 'https://chrisizworski.com/#website' }, mainEntity: { '@id': `${canonical}#app` }, dateModified: '2026-12-15', inLanguage: 'en-US' }
   ]
 }).replace(/</g, '\\u003c');
 
@@ -62,6 +74,7 @@ const html = `<!doctype html>
 
 <section class="live-card" aria-labelledby="mnHeadline">
 <div class="bd-days" id="mnDays" role="group" aria-label="Choose an evening"></div>
+<p class="mn-key" aria-hidden="true"><span>Dots: Garden Eel Cove, then Manta Village</span><span><i class="mn-dot" data-call="GOOD"></i>calm</span><span><i class="mn-dot" data-call="WATCH"></i>rougher</span><span><i class="mn-dot" data-call="ROUGH"></i>rough</span></p>
 <div class="live-row"><div>
 <p class="eyebrow" id="mnEyebrow">Checking the sea</p>
 <h2 class="status" id="mnHeadline">Reading the surf forecast&hellip;</h2>
@@ -72,6 +85,14 @@ const html = `<!doctype html>
 </section>
 
 <section class="bd-coasts" aria-label="The two manta sites"><div id="mnSites" class="bd-grid"></div></section>
+
+<section class="mn-limit panel" aria-labelledby="mnCmpHead">
+<p class="eyebrow">Which site is calmer</p>
+<h2 id="mnCmpHead">Garden Eel Cove is the sheltered one</h2>
+<p>From ten years of evenings (2016 to 2025) in the PacIOOS wave model, the peak wave between 6 and 9 p.m. at each site:</p>
+<table class="mn-sites-cmp"><thead><tr><th scope="col">Site</th><th scope="col">Typical evening</th><th scope="col">Rough 1 evening in 10</th><th scope="col">Evenings the sea rule flags</th></tr></thead><tbody>${siteTable}</tbody></table>
+<p>Manta Village at Keauhou Bay takes more swell, so it is the one that turns rough first. If your trip goes to Manta Village on a night it is rated rougher, ask your operator whether the boat can go to the other site.</p>
+</section>
 
 <section class="mn-limit panel" aria-labelledby="mnLimitHead">
 <p class="eyebrow">What this cannot tell you</p>
@@ -89,7 +110,7 @@ const html = `<!doctype html>
 <li><b>An active High Surf Advisory or Warning, or a Flash Flood Warning</b>, for Kona is a rough night. The National Weather Service decides this, not the tool.</li>
 <li><b>The NWS Surf Zone Forecast</b> for west-facing leeward shores gives a daytime or overnight range. The period is labeled on each site card. A high end of <span id="mnNwsMod">4</span> feet or more is moderate and <span id="mnNwsLarge">7</span> feet or more is large.</li>
 <li><b>The wave model</b> (PacIOOS SWAN) peak height from 6 to 9 p.m. is compared with every evening at that site from 2016 to 2025. Rougher than <span id="mnModPct">70</span> percent of them is moderate and rougher than <span id="mnLargePct">90</span> percent is large, but only if the wave is also at least <span id="mnFloorMod">0.4</span> m (moderate) or <span id="mnFloorLarge">0.8</span> m (large). Garden Eel Cove is so sheltered that its roughest evenings are still small, and the floors stop a small sea being called rough.</li>
-<li><b>Wind, rain and runoff.</b> Wind blowing onto the shore at <span id="mnWind">15</span> mph or more raises the step, and <span id="mnWindRough">25</span> mph or more makes it rough. Rain in the evening window at <span id="mnRain">0.5</span> mm or more raises it, and <span id="mnRainRough">4</span> mm or more makes it rough. More than <span id="mnRunoff">10</span> mm in the 24 hours before raises it, because runoff can cloud the water.</li>
+<li><b>Wind, rain and runoff</b>, from the National Weather Service forecast grid for a point just ashore of each site. Wind blowing onto the shore at <span id="mnWind">15</span> mph or more raises the step, and <span id="mnWindRough">25</span> mph or more makes it rough. Rain in the evening window at <span id="mnRain">0.5</span> mm or more raises it, and <span id="mnRainRough">4</span> mm or more makes it rough. More than <span id="mnRunoff">10</span> mm in the 24 hours before raises it, because runoff can cloud the water. The forecast only looks ahead, so this check runs only when it covers at least 20 of those 24 hours.</li>
 <li><b>Long-period swell</b> of 14 seconds or more nudges a calm night to moderate, because surge outruns the wave height.</li>
 <li><b>If the forecast and the model are two steps apart</b> the answer is CHECK, not a guess.</li>
 </ol>
@@ -110,6 +131,8 @@ const html = `<!doctype html>
 <article><h3>Will I see mantas?</h3><p>Not guaranteed. Wild rays come to the lights for plankton, and plankton varies night to night. Ask your operator about a free return trip if none appear.</p></article>
 <article><h3>Do the tours run in winter?</h3><p>Yes. Tours run year-round and are not limited by season. Winter north swells can still make some nights rougher, which is what this page checks.</p></article>
 <article><h3>What turns a night rough?</h3><p>Rough sea, rain, strong wind, large swell and waves, unusual current and large tides all degrade conditions for the water. This page covers swell, wind, rain and alerts. It does not cover tides or currents.</p></article>
+<article><h3>What time do the trips go out?</h3><p>Your operator sets the check-in time. The rating covers 6 to 9 p.m., and the sunset time for each night is shown at the top of the page.</p></article>
+<article><h3>Which site will my boat go to?</h3><p>Your booking or operator will say. Manta Village is a few minutes from Keauhou Bay, and Garden Eel Cove is off the airport north of Kona. The captain can still switch sites on the night.</p></article>
 <article><h3>How should I pick a night?</h3><p>Look at the four nights above and the calmest one. If you can, book early in your stay so a cancelled night leaves you room to try again.</p></article>
 <article><h3>Does this book a tour?</h3><p>No. It is a conditions check. Book with a licensed operator, listen to the safety briefing, and follow the guidelines that protect the rays: do not touch them.</p></article>
 </div>
@@ -118,7 +141,7 @@ const html = `<!doctype html>
 <section class="network">
 <p class="eyebrow">Hawaii decision tools</p>
 <h2>More live Hawaii planning</h2>
-<div class="network-grid"><a href="/national-tools/big-island-beach-day/">Big Island beach day: which coast is calm</a><a href="/national-tools/mauna-kea-tonight/">Mauna Kea stargazing tonight</a><a href="/national-tools/haleakala-sunrise/">Haleakal&#257; sunrise weather &amp; clouds</a></div>
+<div class="network-grid"><a href="/big-island-snorkel/">Big Island snorkel today: 12 West Hawaii spots</a><a href="/national-tools/big-island-beach-day/">Big Island beach day: which coast is calm</a><a href="/national-tools/mauna-kea-tonight/">Mauna Kea stargazing tonight</a><a href="/national-tools/kilauea-live/">K&#299;lauea live: is the eruption visible?</a><a href="/national-tools/haleakala-sunrise/">Haleakal&#257; sunrise weather &amp; clouds</a></div>
 <p class="disclaimer">This is decision support, not a safety system. Your operator&#8217;s captain and the National Weather Service control. Ocean conditions change within minutes. An independent site, not affiliated with any tour operator or agency.</p>
 </section>
 </main>

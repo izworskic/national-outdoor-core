@@ -222,3 +222,36 @@ test('headline never says calm every night when one site is rougher', () => {
   assert.doesNotMatch(h, /both sites every night/);
   assert.match(E.headline([night('Today', 'GOOD', 'GOOD'), night('Wednesday', 'GOOD', 'GOOD')]), /both sites every night/);
 });
+
+test('a site with no reading is never called rougher', () => {
+  const site = (short, state) => ({ short, decision: { state } });
+  const s1 = E.nightSummary({ sites: [site('Garden Eel Cove', 'GOOD'), site('Manta Village', 'NO_DATA')] });
+  assert.equal(s1.title, 'Calm at Garden Eel Cove; no reading for Manta Village');
+  assert.doesNotMatch(s1.title + s1.action, /rougher|switch/);
+  const s2 = E.nightSummary({ sites: [site('Garden Eel Cove', 'NO_DATA'), site('Manta Village', 'WATCH')] });
+  assert.equal(s2.title, 'Rougher than usual at Manta Village; no reading for Garden Eel Cove');
+  assert.match(E.nightSummary({ sites: [site('A', 'GOOD'), site('B', 'CHECK')] }).title, /no clear call for B/);
+});
+
+test('missing evening rain is unknown, not dry', () => {
+  const hours = (from, to, f) => Array.from({ length: to - from }, (_, i) => ({ ms: Date.parse('2026-12-15T00:00:00Z') + (from + i) * 3600000, ...f() }));
+  const rows = hours(0, 12, () => ({ mph: 4, dir: 90, mm: null })); // 04-07 UTC = 6-9 p.m. HST Dec 14, no rain layer
+  const w = E.weatherNight(E.SITES[0], rows, '2026-12-14');
+  assert.equal(w.rainWindowMm, null);
+  const d = E.decide({ nws: { lowFt: 1, highFt: 2 }, sea: { peakM: 0.2, percentile: 20, maxPeriodS: 8, periodS: 8 }, weather: w });
+  assert.equal(d.state, 'GOOD');
+  assert.doesNotMatch(d.plain, /no rain/);
+  assert.ok(d.reasons.some((r) => /no rain figure/.test(r)));
+});
+
+test('the NWS weather fetch gives up inside its budget', async () => {
+  assert.ok(E.THRESHOLDS.wxBudgetMs < 25000, 'below the page wait');
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = (url, opts = {}) => new Promise((resolve, reject) => {
+    const t = setTimeout(() => resolve(new Response(JSON.stringify({ properties: { forecastGridData: 'https://api.weather.gov/gridpoints/HFO/1,1' } }))), 60000);
+    opts.signal?.addEventListener('abort', () => { clearTimeout(t); reject(new Error('aborted')); });
+  });
+  const t0 = Date.now();
+  try { await assert.rejects(E.fetchWeather(E.SITES[0])); } finally { globalThis.fetch = realFetch; }
+  assert.ok(Date.now() - t0 < E.THRESHOLDS.wxBudgetMs + 1000, `took ${Date.now() - t0} ms`);
+});

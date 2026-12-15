@@ -50,7 +50,7 @@
     const w = s.wind ? `${s.wind.mph} mph from ${compass(s.wind.fromDeg)}${s.wind.onshoreMph >= 15 ? ' (onshore)' : ''}` : 'no reading';
     const chance = s.rain && s.rain.chancePct != null ? ` (${s.rain.chancePct}% chance)` : '';
     const before = s.rain ? (s.rain.prior24Mm == null ? 'the 24 h before is not in the forecast yet' : `${s.rain.prior24Mm} mm in the 24 h before`) : '';
-    const rain = s.rain ? `${s.rain.windowMm} mm, 6–9 p.m.${chance}; ${before}` : 'no reading';
+    const rain = s.rain ? `${s.rain.windowMm == null ? 'no rain figure' : `${s.rain.windowMm} mm`}, 6–9 p.m.${chance}; ${before}` : 'no reading';
     const al = (s.alerts || []).map((a) => `<p class="bd-alert">${esc(a.event)}${a.endsIso ? ` until ${esc(stamp(a.endsIso))}` : ''}</p>`).join('');
     return `<article class="bd-coast" data-state="${esc(CARD[d.state] || 'verify')}">
       <header><h3>${esc(s.short)}</h3><span class="bd-chip" data-call="${esc(CHIP[d.state] || d.state)}">${esc(d.label)}</span></header>

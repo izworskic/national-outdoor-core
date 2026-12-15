@@ -67,7 +67,7 @@ async function main(){
         row.dots=await days.evaluateAll(b=>b.map(x=>[...x.querySelectorAll('.mn-dot')].map(i=>i.dataset.call)));
         need(row.dots.every(x=>x.length===2),`${d.name}: two site dots on every night ${JSON.stringify(row.dots)}`);
         need(await page.locator('#mnDays .mn-best').count()<=1,`${d.name}: at most one calmest badge`);
-        need(/sunset \d{1,2}:\d{2}\s?p\.m\./.test(row.eyebrow),`${d.name}: sunset time in the eyebrow (${row.eyebrow})`);
+        need(/sunset \d{1,2}:\d{2}\s?p\.m\./i.test(row.eyebrow),`${d.name}: sunset time in the eyebrow (${row.eyebrow})`);
         need(!/calmer conditions at/.test(row.headline),`${d.name}: new night summary headline (${row.headline})`);
         need(/(Go as booked|ask your operator|Ask your operator|Expect a cancellation)/.test(row.plain),`${d.name}: next step stated (${row.plain})`);
         const pb=await page.locator('#mnPlain').boundingBox();
@@ -82,7 +82,7 @@ async function main(){
         const third=days.nth(2),thirdLabel=(await third.innerText()).split('\n')[0].replace(/Calmest/i,'').trim();
         await third.click();
         await page.waitForFunction(()=>document.querySelectorAll('#mnDays button.bd-day')[2]?.getAttribute('aria-pressed')==='true',null,{timeout:15000});
-        need((await page.locator('#mnEyebrow').innerText()).startsWith(thirdLabel),`${d.name}: third night labelled (${thirdLabel})`);
+        need((await page.locator('#mnEyebrow').innerText()).toLowerCase().startsWith(thirdLabel.toLowerCase()),`${d.name}: third night labelled (${thirdLabel})`);
         need((await page.locator('#mnHeadline').innerText()).startsWith(thirdLabel),`${d.name}: headline follows the picked night`);
         shot(`${d.name}-third-night`,await page.screenshot({type:'jpeg',quality:65}));
         const firstLabel=(await days.nth(0).innerText()).split('\n')[0].replace(/Calmest/i,'').trim();

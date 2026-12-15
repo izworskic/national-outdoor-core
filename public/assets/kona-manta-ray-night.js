@@ -72,8 +72,8 @@
     $('#mnEyebrow').textContent = `${night.label} · ${dateLabel(night.date)}${night.sunsetIso ? ` · sunset ${clock(night.sunsetIso)}` : ''} · rated 6 to 9 p.m. HST`;
     const names = night.sites.filter((s) => RANK[s.decision.state] === best).map((s) => s.short || s.name).join(' and ');
     $('#mnHeadline').textContent = night.summary ? `${night.label}: ${night.summary.title.charAt(0).toLowerCase()}${night.summary.title.slice(1)}` : best === 0 ? `${night.label}: calmer conditions at ${names}` : best === 1 ? `${night.label}: ask your operator about ${names}` : best === 3 ? `${night.label}: rough conditions reported; check each site below` : `${night.label}: no clear recommendation`;
-    const action = night.summary ? `${night.summary.action} ` : '';
-    $('#mnPlain').textContent = night.nwsCovered ? `${action}Your boat goes to one of the two sites; your booking or the captain says which. This does not predict manta sightings.` : `${action}No NWS surf forecast reaches this date yet, so the sea call rests on the wave model. This does not predict manta sightings.`;
+    const note = night.nwsCovered ? 'Your boat goes to one of the two sites; your booking or the captain says which. This does not predict manta sightings.' : 'No NWS surf forecast reaches this date yet, so the sea call rests on the wave model. This does not predict manta sightings.';
+    $('#mnPlain').replaceChildren(...(night.summary ? [Object.assign(document.createElement('b'), { className: 'mn-next', textContent: night.summary.action }), ' '] : []), Object.assign(document.createElement('span'), { className: 'mn-note', textContent: note }));
     $('#mnSites').innerHTML = night.sites.map((s) => siteCard(s, night.nwsCovered)).join('');
     const HC = window.HawaiiCharts;
     if (HC && $('#mnRuler')) {

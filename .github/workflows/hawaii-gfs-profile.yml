@@ -1,11 +1,12 @@
 name: Hawaii GFS profile
 
-# Every 3 hours, sample NOAA's GFS 0.25 degree forecast at Hawaii summit points (Haleakala, Maunakea) from
-# NOAA's public bucket on AWS and publish a small JSON file as a release asset. The Haleakala sunrise and
-# Mauna Kea Tonight APIs read it (lib/hawaii-gfs.mjs). A release asset, not a commit: no Vercel build and no push to main.
+# Sample NOAA's GFS 0.25 degree forecast at Hawaii summit points (Haleakala, Maunakea) from NOAA's public
+# bucket on AWS and publish a small JSON file as a release asset. The Haleakala sunrise and Mauna Kea Tonight
+# APIs read it (lib/hawaii-gfs.mjs). The every-3-hours run is in izworskic/chrisizworski-com
+# (.github/workflows/hawaii-gfs-profile.yml), because scheduled workflows never fired in this repo. This one
+# runs on pushes and pull requests that change the sampler, and its copy is the APIs' fallback.
+# A release asset, not a commit: no Vercel build and no push to main.
 on:
-  schedule:
-    - cron: "41 */3 * * *"
   push:
     branches: [main]
     paths:

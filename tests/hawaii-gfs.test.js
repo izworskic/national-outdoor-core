@@ -63,3 +63,32 @@ test('the monthly base rate is a static import that Vercel bundles, and December
   const dec=planner.climateForMonth(12);
   assert.ok(dec&&dec.days>0&&dec.dryPct+dec.midPct+dec.moistPct===100);
 });
+
+test('loadHawaiiGfs reads the hub copy and this repo copy, and keeps the newest valid run', async () => {
+  const g = await import('../lib/hawaii-gfs.mjs');
+  const now = Date.parse('2026-12-15T02:00:00Z');
+  const file = (run) => ({ schema: 1, run, points: { haleakala: { rows: [] } } });
+  const orig = global.fetch, prev = process.env.HAWAII_GFS_FILE;
+  delete process.env.HAWAII_GFS_FILE;
+  const seen = [];
+  const serve = (map) => async (u) => { seen.push(String(u)); const v = map[String(u)]; if (v instanceof Error) throw v; return { ok: true, json: async () => v }; };
+  try {
+    g.resetHawaiiGfsCache();
+    global.fetch = serve({ [g.HAWAII_GFS_URL]: file('2026-12-15T00:00:00Z'), [g.HAWAII_GFS_FALLBACK_URL]: file('2026-12-14T18:00:00Z') });
+    assert.equal((await g.loadHawaiiGfs(now)).run, '2026-12-15T00:00:00Z');
+    assert.ok(seen.includes(g.HAWAII_GFS_URL) && seen.includes(g.HAWAII_GFS_FALLBACK_URL));
+    assert.match(g.HAWAII_GFS_URL, /izworskic\/chrisizworski-com\/releases/);
+    g.resetHawaiiGfsCache();
+    global.fetch = serve({ [g.HAWAII_GFS_URL]: new Error('404'), [g.HAWAII_GFS_FALLBACK_URL]: file('2026-12-14T18:00:00Z') });
+    assert.equal((await g.loadHawaiiGfs(now)).run, '2026-12-14T18:00:00Z', 'the repo copy covers a hub outage');
+    g.resetHawaiiGfsCache();
+    global.fetch = serve({ [g.HAWAII_GFS_URL]: file('2026-12-13T00:00:00Z'), [g.HAWAII_GFS_FALLBACK_URL]: file('2026-12-14T18:00:00Z') });
+    assert.equal((await g.loadHawaiiGfs(now)).run, '2026-12-14T18:00:00Z', 'a stale hub copy is skipped');
+    g.resetHawaiiGfsCache();
+    global.fetch = serve({ [g.HAWAII_GFS_URL]: new Error('down'), [g.HAWAII_GFS_FALLBACK_URL]: new Error('down') });
+    await assert.rejects(() => g.loadHawaiiGfs(now));
+  } finally {
+    global.fetch = orig; g.resetHawaiiGfsCache();
+    if (prev != null) process.env.HAWAII_GFS_FILE = prev;
+  }
+});

@@ -1,2 +1,12 @@
 /* shares big-island-beach-day.css; nothing extra needed yet */
 .mantanight .mn-limit{margin:0 0 28px}.mantanight .mn-limit h2{font-size:clamp(22px,2.8vw,28px);line-height:1.1;margin:4px 0 12px}.mantanight .mn-limit p{max-width:760px;color:#3d4943}
+
+.mantanight .mn-dots{display:flex;gap:4px;margin-top:4px}
+.mantanight .mn-dot{display:block;width:10px;height:10px;border-radius:50%;background:#9aa6a0}
+.mantanight .mn-dot[data-call="GOOD"]{background:#1f7a4f}.mantanight .mn-dot[data-call="WATCH"],.mantanight .mn-dot[data-call="CHECK"]{background:#c08a12}.mantanight .mn-dot[data-call="ROUGH"]{background:#b33a3a}
+.mantanight .mn-best{font-style:normal;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;background:#1f5d47;color:#fff;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:1px}
+.mantanight .mn-means{margin:-2px 0 10px;font-size:14px;color:#3d4943}
+.mantanight .mn-key{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 12px;font-size:13px;color:#56635c}.mantanight .mn-key span{display:inline-flex;align-items:center;gap:6px}
+.mantanight .mn-sites-cmp{width:100%;border-collapse:collapse;font-size:15px;margin:8px 0 4px}.mantanight .mn-sites-cmp th,.mantanight .mn-sites-cmp td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+.mantanight #mnPlain{font-weight:400;font-size:15px;color:#3d4943}.mantanight #mnPlain .mn-next{display:block;font-size:17px;font-weight:700;color:#1f5d47;margin:0 0 6px}
+@media (max-width:560px){.mantanight .bd-days{display:grid;grid-template-columns:1fr 1fr}.mantanight .bd-day{min-width:0}}

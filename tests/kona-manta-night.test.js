@@ -166,3 +166,92 @@ test('payload carries each site\'s own record for the comparison chart', async (
   for (const s of p.nights[0].sites) assert.ok(s.record && s.record.p50 <= s.record.p90, s.id);
   assert.ok(p.nights[0].sites[0].record.p90 < p.nights[0].sites[1].record.p90, 'Garden Eel Cove is the more sheltered site');
 });
+
+test('NWS forecast grid: durations, km/h to mph, rain spread over its hours', () => {
+  assert.equal(E.durationHours('PT3H'), 3);
+  assert.equal(E.durationHours('P1DT6H'), 30);
+  assert.equal(E.durationHours('nonsense'), 0);
+  const grid = { properties: {
+    windSpeed: { uom: 'wmoUnit:km_h-1', values: [{ validTime: '2026-12-15T04:00:00+00:00/PT3H', value: 16.09 }] },
+    windDirection: { uom: 'wmoUnit:degree_(angle)', values: [{ validTime: '2026-12-15T04:00:00+00:00/PT3H', value: 260 }] },
+    quantitativePrecipitation: { uom: 'wmoUnit:mm', values: [{ validTime: '2026-12-15T04:00:00+00:00/PT6H', value: 3 }] },
+    probabilityOfPrecipitation: { uom: 'wmoUnit:percent', values: [{ validTime: '2026-12-15T04:00:00+00:00/PT6H', value: 40 }] }
+  } };
+  const rows = E.rowsFromGrid(grid);
+  assert.equal(rows.length, 6);
+  assert.ok(Math.abs(rows[0].mph - 10) < 0.05, `16.09 km/h is 10 mph, got ${rows[0].mph}`);
+  assert.equal(rows[0].mm, 0.5);
+  assert.equal(rows[5].mph, null, 'no wind after the wind layer ends');
+  // 6-9 p.m. HST on Dec 14 is 04-07 UTC Dec 15
+  const w = E.weatherNight(E.SITES[0], rows, '2026-12-14');
+  assert.equal(w.wind.onshoreMph, 10);
+  assert.equal(w.rainWindowMm, 1.5);
+  assert.equal(w.rainChancePct, 40);
+  assert.equal(w.rainPrior24Mm, null, 'a grid that starts at 6 p.m. cannot say how much rain fell before');
+  assert.equal(w.priorCovered, false);
+});
+
+test('a missing runoff figure never trips the runoff rule', () => {
+  const d = E.decide({ nws: { lowFt: 1, highFt: 2 }, sea: { peakM: 0.2, percentile: 20, maxPeriodS: 8, periodS: 8 }, weather: { wind: { onshoreMph: 2 }, rainWindowMm: 0, rainPrior24Mm: null } });
+  assert.equal(d.state, 'GOOD');
+});
+
+test('sunset at the manta sites lands at the published Kona times', () => {
+  const hst = (ms) => new Date(ms - 10 * 3600000).toISOString().slice(11, 16);
+  const [la, lo] = E.SITES[0].coord;
+  const dec = hst(E.sunsetMs('2026-12-15', la, lo));
+  const jun = hst(E.sunsetMs('2026-06-21', la, lo));
+  assert.ok(dec >= '17:45' && dec <= '17:55', `December sunset ${dec}`);
+  assert.ok(jun >= '19:02' && jun <= '19:12', `June sunset ${jun}`);
+});
+
+test('night summary names the calm site and what to do', () => {
+  const site = (short, state) => ({ short, decision: { state } });
+  assert.match(E.nightSummary({ sites: [site('Garden Eel Cove', 'GOOD'), site('Manta Village', 'GOOD')] }).title, /both/);
+  const split = E.nightSummary({ sites: [site('Garden Eel Cove', 'GOOD'), site('Manta Village', 'WATCH')] });
+  assert.equal(split.title, 'Calm at Garden Eel Cove, rougher at Manta Village');
+  assert.match(split.action, /Manta Village/);
+  const flipped = E.nightSummary({ sites: [site('Garden Eel Cove', 'ROUGH'), site('Manta Village', 'GOOD')] });
+  assert.match(flipped.title, /^Calm at Manta Village/);
+  assert.match(E.nightSummary({ sites: [site('A', 'ROUGH'), site('B', 'ROUGH')] }).action, /cancellation/);
+});
+
+test('headline never says calm every night when one site is rougher', () => {
+  const night = (label, a, b) => ({ label, sites: [{ short: 'Garden Eel Cove', decision: { state: a }, sea: { peakM: 0.2 } }, { short: 'Manta Village', decision: { state: b }, sea: { peakM: 0.5 } }] });
+  const h = E.headline([night('Today', 'GOOD', 'GOOD'), night('Wednesday', 'GOOD', 'WATCH')]);
+  assert.doesNotMatch(h, /both sites every night/);
+  assert.match(E.headline([night('Today', 'GOOD', 'GOOD'), night('Wednesday', 'GOOD', 'GOOD')]), /both sites every night/);
+});
+
+test('a site with no reading is never called rougher', () => {
+  const site = (short, state) => ({ short, decision: { state } });
+  const s1 = E.nightSummary({ sites: [site('Garden Eel Cove', 'GOOD'), site('Manta Village', 'NO_DATA')] });
+  assert.equal(s1.title, 'Calm at Garden Eel Cove; no reading for Manta Village');
+  assert.doesNotMatch(s1.title + s1.action, /rougher|switch/);
+  const s2 = E.nightSummary({ sites: [site('Garden Eel Cove', 'NO_DATA'), site('Manta Village', 'WATCH')] });
+  assert.equal(s2.title, 'Rougher than usual at Manta Village; no reading for Garden Eel Cove');
+  assert.match(E.nightSummary({ sites: [site('A', 'GOOD'), site('B', 'CHECK')] }).title, /no clear call for B/);
+});
+
+test('missing evening rain is unknown, not dry', () => {
+  const hours = (from, to, f) => Array.from({ length: to - from }, (_, i) => ({ ms: Date.parse('2026-12-15T00:00:00Z') + (from + i) * 3600000, ...f() }));
+  const rows = hours(0, 12, () => ({ mph: 4, dir: 90, mm: null })); // 04-07 UTC = 6-9 p.m. HST Dec 14, no rain layer
+  const w = E.weatherNight(E.SITES[0], rows, '2026-12-14');
+  assert.equal(w.rainWindowMm, null);
+  const d = E.decide({ nws: { lowFt: 1, highFt: 2 }, sea: { peakM: 0.2, percentile: 20, maxPeriodS: 8, periodS: 8 }, weather: w });
+  assert.equal(d.state, 'GOOD');
+  assert.doesNotMatch(d.plain, /no rain/);
+  assert.ok(d.reasons.some((r) => /no rain figure/.test(r)));
+});
+
+test('the NWS weather fetch gives up inside its budget', async () => {
+  assert.ok(E.THRESHOLDS.wxBudgetMs < 25000, 'below the page wait');
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = (url, opts = {}) => new Promise((resolve, reject) => {
+    const t = setTimeout(() => resolve(new Response(JSON.stringify({ properties: { forecastGridData: 'https://api.weather.gov/gridpoints/HFO/1,1' } }))), 60000);
+    opts.signal?.addEventListener('abort', () => { clearTimeout(t); reject(new Error('aborted')); });
+  });
+  const t0 = Date.now();
+  try { await assert.rejects(E.fetchWeather(E.SITES[0])); } finally { globalThis.fetch = realFetch; }
+  assert.ok(Date.now() - t0 < E.THRESHOLDS.wxBudgetMs + 1000, `took ${Date.now() - t0} ms`);
+});

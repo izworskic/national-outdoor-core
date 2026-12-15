@@ -59,25 +59,58 @@
 
   function fact(label, value) { return `<div class="fact"><span>${esc(label)}</span><strong>${esc(value)}</strong></div>`; }
 
+  const mins = (m) => (m >= 60 ? `${Math.floor(m / 60)}h${m % 60 ? ` ${m % 60}m` : ''}` : `${m}m`);
   function renderNights(p) {
     const box = $('#mkNights');
-    const max = 600;
     box.innerHTML = (p.nights || []).map((n) => {
-      const h = Math.max(4, Math.round(Math.min(max, n.moonFreeMinutes) / max * 100));
-      const hours = (n.moonFreeMinutes / 60).toFixed(1).replace(/\.0$/, '');
+      const win = Math.max(1, n.visitorMinutes || 0), free = n.visitorMoonFreeMinutes || 0;
+      const h = Math.max(4, Math.round(Math.min(1, free / win) * 100));
       const sel = n.date === p.date;
-      return `<button type="button" role="listitem" class="mk-night${sel ? ' on' : ''}" data-date="${esc(n.date)}" aria-pressed="${sel}" aria-label="${esc(labelYmd(n.date))}: ${hours} moon-free hours, moon ${Math.round(n.moonIllumination * 100)} percent lit">
+      const pct = Math.round(n.moonIllumination * 100);
+      return `<button type="button" role="listitem" class="mk-night${sel ? ' on' : ''}" data-date="${esc(n.date)}" aria-pressed="${sel}" aria-label="${esc(labelYmd(n.date))}: ${free} of ${win} minutes before 9 p.m. free of the moon, moon ${pct} percent lit">
         <span class="mk-bar-wrap"><span class="mk-bar" style="height:${h}%"></span></span>
-        <b>${esc(hours)}h</b>
+        <b>${esc(free ? mins(free) : '0')}</b>
         <small>${esc(labelYmd(n.date).replace(/^(\w+), /, '$1 '))}</small>
-        <em>${Math.round(n.moonIllumination * 100)}%</em>
+        <em>${pct}%</em>
       </button>`;
     }).join('');
     box.querySelectorAll('.mk-night').forEach((b) => b.addEventListener('click', () => {
       const d = b.dataset.date; if (d && d !== p.date) setChosen(d, true);
     }));
-    const a = p.astronomy || {};
-    $('#mkNightsNote').textContent = `Selected night: ${a.moonPhase || ''}, ${Math.round((a.moonIllumination || 0) * 100)}% lit${a.moonriseIso ? `, moonrise ${clock(a.moonriseIso)}` : ''}${a.moonsetIso ? `, moonset ${clock(a.moonsetIso)}` : ''}. Hours and percentages are for each evening starting at sunset. Moon-free means the sun is more than 18 degrees below the horizon and the moon is down.`;
+    const a = p.astronomy || {}, v = a.visitor || {};
+    const rise = a.moonriseIso ? `, moonrise ${clock(a.moonriseIso)}` : '';
+    const set = a.moonsetIso ? `, moonset ${clock(a.moonsetIso)}` : '';
+    $('#mkNightsNote').textContent = `Selected evening: ${a.moonPhase || ''}, ${Math.round((a.moonIllumination || 0) * 100)}% lit${rise}${set}. Stars come out about ${clock(v.fromIso)}; the Visitor Station closes at 9 p.m. A crescent under 25% lit is counted as dark.`;
+  }
+
+  const WEEK_STATE = { GO: 'Go', MIXED: 'Partly', NO_GO: 'No-go', CHECK: 'Check', UNCERTAIN: 'No call' };
+  const WEEK_MOON = { DARK: 'Dark sky', PARTIAL: 'Part dark', MOONLIT: 'Moonlit', SHORT: 'Short' };
+  const HALF = { GO: 'clear', MIXED: 'gaps', NO_GO: 'cloud', UNKNOWN: 'no data' };
+  function renderWeek(p) {
+    const wrap = $('#mkWeekWrap'), box = $('#mkWeek'), head = $('#mkWeekHead');
+    if (!p.week?.length) { wrap.hidden = true; return; }
+    wrap.hidden = false;
+    const best = p.weekBest;
+    head.textContent = !best
+      ? 'No evening this week looks clear for stars before 9 p.m. yet. Tap a day to see why.'
+      : best.allMoonlit
+        ? `Every clear evening this week has the moon up before 9 p.m. Least moonlit: ${labelYmd(best.date)} (${best.moonPct}% lit).`
+        : `Best evening this week for stars: ${labelYmd(best.date)}, clear with ${best.moon === 'DARK' ? 'a dark sky until 9 p.m.' : 'some moon-free sky before 9 p.m.'}`;
+    box.innerHTML = p.week.map((n) => {
+      const sel = n.date === p.date, isBest = best && n.date === best.date;
+      const day = labelYmd(n.date).replace(/^(\w+), (\w+) /, '$1 ');
+      return `<button type="button" role="listitem" class="mk-day${sel ? ' on' : ''}" data-date="${esc(n.date)}" data-state="${esc(n.state)}" aria-pressed="${sel}" aria-label="${esc(labelYmd(n.date))}: ${esc(WEEK_STATE[n.state] || n.state)}. Sunset ${esc(HALF[n.sunset] || '')}, stars ${esc(HALF[n.stars] || '')}, ${esc(WEEK_MOON[n.moon] || '')}${isBest ? '. Best evening this week' : ''}">
+        <small>${esc(day)}</small>
+        <b>${esc(WEEK_STATE[n.state] || n.state)}</b>
+        <span>Sunset ${esc(HALF[n.sunset] || "—")}</span>
+        <span>Stars ${esc(HALF[n.stars] || '—')}</span>
+        <em data-moon="${esc(n.moon || '')}">${esc(WEEK_MOON[n.moon] || '')}</em>
+        ${isBest ? '<i>Best</i>' : ''}
+      </button>`;
+    }).join('');
+    box.querySelectorAll('.mk-day').forEach((b) => b.addEventListener('click', () => {
+      const d = b.dataset.date; if (d && d !== p.date) { event('maunakea_week_pick', { state: b.dataset.state }); setChosen(d, true); }
+    }));
   }
 
   function renderHalf(prefix, half, fallback) {
@@ -87,7 +120,8 @@
     if (prefix === 'Sunset') {
       meta.textContent = half.seaOfClouds ? `Humidity at summit height ${half.rh600 ?? '—'}%. Low cloud ${half.lowCloudPct ?? '—'}% under a dry summit.` : `Humidity at summit height ${half.rh600 ?? '—'}%, mid-level cloud ${half.midCloudPct ?? '—'}%.`;
     } else {
-      meta.textContent = half.visitorStationInCloud ? 'Part of the night the Visitor Station may sit in cloud (humidity near 9,000 feet is very high).' : '';
+      const late = half.lateNightClear == null ? '' : half.lateNightClear >= 0.7 ? ' Later in the night stays clear too.' : half.lateNightClear > 0 ? ' Later in the night turns patchy.' : ' Later in the night clouds over.';
+      meta.textContent = (half.visitorStationInCloud ? 'The Visitor Station may sit in cloud (humidity near 9,000 feet is very high).' : 'Judged from the stars coming out until the 9 p.m. close.') + late;
     }
   }
 
@@ -105,14 +139,14 @@
     $('#mkPlan').textContent = d.plan || '';
     $('#mkReasons').innerHTML = (d.reasons || []).map((r) => `<li>${esc(r)}</li>`).join('');
 
-    const a = p.astronomy || {}, w = p.weather || {}, now = p.summitNow;
+    const a = p.astronomy || {}, w = p.weather || {}, now = p.summitNow, v = p.visitor || a.visitor || {};
     const rows = [
-      ['Sunset at the summit', clock(a.sunsetIso) + ' HST'],
-      ['Moon', `${Math.round((a.moonIllumination || 0) * 100)}% lit · ${a.moonPhase || ''}`],
-      ['Moon-free dark sky', a.moonFreeMinutes >= 30 ? `${clock(a.moonFreeFromIso)} to ${clock(a.moonFreeToIso)}` : 'None: moon up all night']
+      ['Sunset at the summit', `${clock(a.sunsetIso)} HST · summit closes ${clock(v.summitCloseIso)}`],
+      ['Stars at the Visitor Station', v.minutes >= 20 ? `${clock(v.fromIso)} to 9 p.m.` : 'Twilight until close to 9 p.m.'],
+      ['Moon before 9 p.m.', v.moonFaint ? `${Math.round((a.moonIllumination || 0) * 100)}% crescent, too faint to matter` : v.moonFreeMinutes >= (v.minutes || 0) - 10 ? `Down · ${Math.round((a.moonIllumination || 0) * 100)}% lit` : v.moonFreeMinutes >= 30 ? `Dark ${clock(v.moonFreeFromIso)} to ${clock(v.moonFreeToIso)}` : `Up · ${Math.round((a.moonIllumination || 0) * 100)}% lit, ${a.moonPhase || ''}`]
     ];
-    if (w.tempLowC != null) rows.push(['Night low at the summit', `${cToF(w.tempLowC)}°F (${w.tempLowC}°C)`]);
-    if (w.maxWindMph != null) rows.push(['Strongest wind (model)', `${w.maxWindMph} mph`]);
+    if (w.tempSunsetC != null) rows.push(['Summit air at sunset (model)', `${cToF(w.tempSunsetC)}°F${w.sunsetFeelsLikeF != null && w.sunsetFeelsLikeF < cToF(w.tempSunsetC) - 1 ? `, feels like ${w.sunsetFeelsLikeF}°F` : ''}${w.sunsetWindMph != null ? ` · wind ${w.sunsetWindMph} mph` : ''}`]);
+    if (w.maxWindMph != null) rows.push(['Strongest wind in the evening (model)', `${w.maxWindMph} mph`]);
     if (w.freezingLevelM != null) rows.push(['Freezing level', `${Math.round(w.freezingLevelM * 3.281).toLocaleString('en-US')} ft`]);
     if (now) rows.push(['Summit now (MKWC)', `${cToF(now.tempC)}°F, ${now.rh}% RH, wind ${now.windDir} ${now.windMph} mph`]);
     $('#mkFacts').innerHTML = rows.map(([l, v]) => fact(l, v)).join('');
@@ -136,6 +170,7 @@
     $('#mkRoadModelNote').textContent = m ? (m.why.join(' ') || 'Wind and freezing level look fine for the road.') : '';
 
     renderNights(p);
+    renderWeek(p);
 
     // Forecaster
     const f = p.mkwc;
@@ -143,7 +178,7 @@
     if (f?.cloudText && p.mode === 'tonight') {
       box.hidden = false;
       $('#mkFcText').textContent = `${f.cloudText}${f.summaryText ? ' ' + f.summaryText : ''}`;
-      $('#mkFcMeta').textContent = `Issued ${stamp(f.issuedIso)}${f.fresh ? '' : ' (older than 18 hours, not used as a cross-check)'}. Warnings: ${f.warning || 'none listed'}. Seeing ${f.seeingArcsec ? f.seeingArcsec.join('–') + ' arcsec' : 'not given'}; precipitable water ${f.precipitableWaterMm ? f.precipitableWaterMm.join('–') + ' mm' : 'not given'}.`;
+      $('#mkFcMeta').textContent = `Forecast for the night starting ${stamp(f.issuedIso)}${f.fresh ? '' : ' (out of date, not used as a cross-check)'}. Warnings: ${f.warning || 'none listed'}. Seeing ${f.seeingArcsec ? f.seeingArcsec.join('–') + ' arcsec' : 'not given'}; precipitable water ${f.precipitableWaterMm ? f.precipitableWaterMm.join('–') + ' mm' : 'not given'}.`;
     } else box.hidden = true;
 
     // Thresholds
@@ -154,8 +189,9 @@
       ['Summit damp', `humidity at or above ${t.summitDampRh}%`],
       ['Visitor Station in cloud', `humidity at 9,000 ft at or above ${t.visCloudRh}%`],
       ['Mid-level cloud', `cover at or above ${t.midCloudPct}%`],
-      ['Stars GO', `${Math.round(t.starsGoFraction * 100)}% of dark hours clear`],
-      ['Stars PARTLY', `${Math.round(t.starsMixedFraction * 100)}% of dark hours clear`]
+      ['Stars window', 'stars out (sun 12° down) until the 9 p.m. close'],
+      ['Stars GO', `${Math.round(t.starsGoFraction * 100)}% of that window clear`],
+      ['Stars PARTLY', `${Math.round(t.starsMixedFraction * 100)}% of that window clear`]
     ].map(([l, v]) => fact(l, v)).join('');
 
     // Sources
@@ -171,7 +207,7 @@
     $('#mkStatus').textContent = 'Checking the summit…';
     $('.live-card').setAttribute('data-state', 'verify');
     for (const id of ['mkFacts', 'mkReasons', 'mkPlan', 'mkSources']) $('#' + id).replaceChildren();
-    for (const css of ['.mk-halves', '.mk-road', '.mk-moon-section', '#mk-forecaster']) $(css).hidden = true;
+    for (const css of ['.mk-halves', '.mk-road', '.mk-moon-section', '#mk-forecaster', '#mkWeekWrap']) $(css).hidden = true;
     $('#mkPlain').textContent = 'Checking the selected evening.';
     $('#mkFresh').textContent = 'Refreshing the forecast; previous ratings are hidden.';
     $('#mkError').hidden = true;
@@ -203,7 +239,7 @@
       lastLoaded = Date.now();
       $('.live-card').setAttribute('data-state', 'verify');
       for (const id of ['mkFacts', 'mkReasons', 'mkPlan', 'mkSources']) $('#' + id).replaceChildren();
-      for (const css of ['.mk-halves', '.mk-road', '.mk-moon-section', '#mk-forecaster']) $(css).hidden = true;
+      for (const css of ['.mk-halves', '.mk-road', '.mk-moon-section', '#mk-forecaster', '#mkWeekWrap']) $(css).hidden = true;
       $('#mkStatus').textContent = 'Could not load the evening';
       $('#mkPlain').textContent = 'No current rating is available. Check the official road and visitor information before leaving.';
       $('#mkPlan').textContent = '';
@@ -219,10 +255,5 @@
   const hash = /#date=(\d{4}-\d{2}-\d{2})/.exec(location.hash)?.[1];
   chosen = hash || '';
   buildPicker(ymdHst(new Date())); // provisional until the server says what tonight is
-  const visit = document.createElement('section');
-  visit.className = 'panel';
-  visit.setAttribute('aria-labelledby', 'mkVisitHeading');
-  visit.innerHTML = `<h2 id="mkVisitHeading">Sunset up high. Stars at the visitor station.</h2><p>The summit road requires four-wheel drive, and summit visiting hours end 30 minutes after sunset. Plan your stargazing at the Onizuka Visitor Information Station, at 9,200 feet. Its published daily hours are 9 a.m. to 9 p.m.; check for changes before leaving.</p><p><a href="https://hilo.hawaii.edu/maunakea/visitor-information/station">Visitor station hours and road updates</a> · <a href="https://www.google.com/maps/search/?api=1&amp;query=Onizuka+Center+for+International+Astronomy">Find the visitor station on Google Maps</a></p><p>The moon chart describes the whole astronomical night, including hours outside visitor access. A long moon-free night is not permission to remain after closing.</p>`;
-  $('.mk-moon-section').before(visit);
   load();
 })();

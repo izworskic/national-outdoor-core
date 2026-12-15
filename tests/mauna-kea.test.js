@@ -172,11 +172,15 @@ test('decide: planned nights are always LOW confidence', async () => {
   assert.equal(d.confidence, 'LOW');
 });
 
-test('moonNote classifies dark, partial and moonlit nights', async () => {
+test('moonNote judges the moon for the Visitor Station hours, dusk to 9 p.m.', async () => {
   const m = await load();
-  assert.equal(m.moonNote({ moonFreeMinutes: 400, moonIllumination: 0.2 }).level, 'DARK');
-  assert.equal(m.moonNote({ moonFreeMinutes: 120, moonIllumination: 0.8 }).level, 'PARTIAL');
-  assert.equal(m.moonNote({ moonFreeMinutes: 0, moonIllumination: 0.98 }).level, 'MOONLIT');
+  const v = (minutes, free, extra = {}) => ({ moonIllumination: 0.6, visitor: { minutes, moonFreeMinutes: free, fromIso: '2026-12-15T04:36:00Z', moonFreeFromIso: '2026-12-15T05:30:00Z', moonFreeToIso: '2026-12-15T07:00:00Z', ...extra } });
+  assert.equal(m.moonNote(v(140, 140)).level, 'DARK');
+  assert.equal(m.moonNote(v(140, 90)).level, 'PARTIAL');
+  assert.equal(m.moonNote(v(140, 0)).level, 'MOONLIT');
+  assert.equal(m.moonNote(v(140, 0, { moonFaint: true })).level, 'DARK', 'a thin crescent does not wash out the sky');
+  assert.equal(m.moonNote(v(10, 10)).level, 'SHORT');
+  assert.match(m.moonNote(v(140, 90)).plan, /7:30 p\.m\. to 9:00 p\.m\./);
 });
 
 test('buildMaunaKea: beyond the model horizon returns TOO_FAR with exact astronomy', async () => {
@@ -254,26 +258,123 @@ test('the last selectable evening (six days out) is covered by the model, not re
   assert.equal(seven.decision.state, 'TOO_FAR');
 });
 
-test('the model request asks for enough days to cover the last selectable evening', async () => {
+test('fetchGfs reads the Maunakea rows from the NOAA GFS profile file, not a third-party API', async () => {
   const m = await load();
-  let url = '';
+  const g = await import('../lib/hawaii-gfs.mjs');
+  const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
+  const file = path.join(os.tmpdir(), `mk-gfs-${process.pid}.json`);
+  const now = Date.parse('2026-12-14T22:00:00Z');
+  fs.writeFileSync(file, JSON.stringify({ schema: 1, run: '2026-12-14T18:00:00Z', points: { maunakea: { rows: [
+    { time: '2026-12-15T06:00:00Z', fh: 12, rh700: 3, rh600: 5, t600: 5.6, wind600: 29.6, lcc: 0, mcc: 10, hcc: 20, prate: 0, frz: 5298 },
+    { time: '2026-12-15T04:00:00Z', fh: 10, rh700: 4, rh600: 4, t600: 6, wind600: 23.8, lcc: 60, mcc: 0, hcc: 0, prate: 0.2, frz: 4300 }
+  ] } } }));
+  const prev = process.env.HAWAII_GFS_FILE;
+  process.env.HAWAII_GFS_FILE = file;
   const orig = global.fetch;
-  global.fetch = async (u) => { url = String(u); return { ok: true, json: async () => ({ hourly: { time: ['2026-10-22T00:00'], relative_humidity_600hPa: [10] } }) }; };
-  try { await m.fetchGfs(); } finally { global.fetch = orig; }
-  assert.match(url, /forecast_days=9/);
+  global.fetch = async () => { throw new Error('no network call expected'); };
+  try {
+    g.resetHawaiiGfsCache();
+    const rows = await m.fetchGfs(now);
+    assert.equal(rows.length, 2);
+    assert.equal(rows[0].ms, Date.parse('2026-12-15T04:00:00Z'), 'rows come back in time order');
+    assert.deepEqual([rows[0].rh600, rows[0].wind600, rows[0].temp2m, rows[0].low, rows[0].precip, rows[0].freezingM], [4, 23.8, 6, 60, 0.2, 4300]);
+    assert.equal(m.hourFlags(rows[0]).snow, true, 'precipitation with a 4,300 m freezing level is snow on the road');
+  } finally {
+    global.fetch = orig;
+    if (prev == null) delete process.env.HAWAII_GFS_FILE; else process.env.HAWAII_GFS_FILE = prev;
+    g.resetHawaiiGfsCache();
+    fs.unlinkSync(file);
+  }
+  assert.throws(() => m.profileRows({ points: {} }), /no Maunakea rows/);
 });
 
-test('summarizeNights finds the dark run and the moonlit run', async () => {
+test('the GFS sample list covers seven evenings at sunset, 8:30 p.m., 1 a.m. and 4:30 a.m.', async () => {
   const m = await load();
-  const mk = (d, mins) => ({ date: d, moonFreeMinutes: mins, moonIllumination: 0.5 });
-  const s = m.summarizeNights([mk('2026-12-23', 20), mk('2026-12-24', 0), mk('2026-12-25', 30), mk('2026-12-26', 120), mk('2026-12-27', 300), mk('2026-12-28', 360), mk('2026-12-29', 420), mk('2026-12-30', 100)]);
+  const t = m.maunaKeaGfsTargets(Date.parse('2026-12-14T22:00:00Z'));
+  assert.equal(t.length, 28);
+  assert.ok(t.every((x) => x.point === 'maunakea'));
+  const first = t.filter((x) => x.date === '2026-12-14').map((x) => x.iso);
+  assert.equal(first[0], m.nightFor('2026-12-14').sunsetIso);
+  assert.deepEqual(first.slice(1), ['2026-12-15T06:30:00.000Z', '2026-12-15T11:00:00.000Z', '2026-12-15T14:30:00.000Z']);
+  assert.equal(t[t.length - 1].date, '2026-12-20');
+});
+
+test('summarizeNights finds the evenings that are dark before 9 p.m. and the moonlit ones', async () => {
+  const m = await load();
+  const mk = (d, free, win = 140) => ({ date: d, visitorMinutes: win, visitorMoonFreeMinutes: free, moonIllumination: 0.5 });
+  const s = m.summarizeNights([mk('2026-12-23', 20), mk('2026-12-24', 0), mk('2026-12-25', 10), mk('2026-12-26', 60), mk('2026-12-27', 135), mk('2026-12-28', 140), mk('2026-12-29', 140), mk('2026-12-30', 100)]);
   assert.equal(s.best.from, '2026-12-27');
   assert.equal(s.best.to, '2026-12-29');
   assert.equal(s.best.label, 'Dec 27 to Dec 29');
   assert.equal(s.bright.from, '2026-12-23');
   assert.equal(s.bright.to, '2026-12-25');
-  assert.equal(s.bestNight.date, '2026-12-29');
+  assert.equal(s.bestNight.date, '2026-12-28');
   assert.equal(m.summarizeNights([mk('2026-12-24', 0), mk('2026-12-25', 10)]).best, null);
+});
+
+test('real sky: Dec 14 2026 has the moon up all evening; Dec 27 is dark until 9 p.m. because the moon rises late', async () => {
+  const m = await load();
+  const a = m.nightFor('2026-12-14').visitor;
+  assert.ok(a.minutes >= 130 && a.minutes <= 150, `window ${a.minutes} min`);
+  assert.equal(new Date(a.toIso).toISOString(), '2026-12-15T07:00:00.000Z', 'the window ends at 9 p.m. HST');
+  assert.equal(a.moonFreeMinutes, 0);
+  assert.equal(m.moonNote(m.nightFor('2026-12-14')).level, 'MOONLIT');
+  assert.equal(m.moonNote(m.nightFor('2026-12-27')).level, 'DARK');
+});
+
+test('MKWC stamps its forecast with the start of the night, so a noon issue still counts as current', async () => {
+  const m = await load();
+  const f = m.parseMkwcForecast(FORECAST_HTML, Date.parse('2026-10-20T22:30:00Z')); // 12:30 p.m. HST, stamped 03 UTC next day
+  assert.equal(f.ageHours, -4.5);
+  assert.equal(f.fresh, true);
+  assert.equal(m.parseMkwcForecast(FORECAST_HTML, Date.parse('2026-10-20T08:00:00Z')).fresh, false, 'a stamp 19 hours ahead is not today\'s forecast');
+});
+
+test('decide: the forecaster warning is shown, and an ice warning on a model GO night becomes CHECK', async () => {
+  const m = await load();
+  const night = m.nightFor('2026-10-20');
+  const judge = m.judgeNight(night, hourly('2026-10-20T00:00:00Z', 48));
+  const now = Date.parse('2026-10-20T22:30:00Z');
+  const base = m.parseMkwcForecast(FORECAST_HTML, now);
+  const wind = m.decide({ night, judge, road: null, forecast: { ...base, warning: 'Moderate/strong winds', warningActive: true }, mode: 'tonight', now });
+  assert.equal(wind.state, 'GO');
+  assert.ok(wind.reasons.some((r) => /warning for tonight: Moderate\/strong winds/.test(r)));
+  const ice = m.decide({ night, judge, road: null, forecast: { ...base, warning: 'Fog/high humidity and ice possible', warningActive: true }, mode: 'tonight', now });
+  assert.equal(ice.state, 'CHECK');
+});
+
+test('the week strip lists seven evenings and the best one prefers a dark sky over a moonlit one', async () => {
+  const m = await load();
+  const now = Date.parse('2026-12-26T22:00:00Z');
+  const p = await m.buildMaunaKea(undefined, now, { road: async () => null, forecast: async () => null, gfs: async () => hourly('2026-12-26T00:00:00Z', 24 * 9) });
+  assert.equal(p.week.length, 7);
+  assert.equal(p.week[0].date, p.today);
+  assert.ok(p.weekBest);
+  assert.equal(p.weekBest.moon, 'DARK');
+  const pick = m.bestOfWeek([
+    { date: '2026-12-14', state: 'GO', stars: 'GO', moon: 'MOONLIT', moonPct: 32, darkMinutes: 0 },
+    { date: '2026-12-15', state: 'GO', stars: 'GO', moon: 'PARTIAL', moonPct: 42, darkMinutes: 40 },
+    { date: '2026-12-16', state: 'NO_GO', stars: 'NO_GO', moon: 'DARK', moonPct: 2, darkMinutes: 140 }
+  ]);
+  assert.equal(pick.date, '2026-12-15');
+  assert.equal(m.bestOfWeek([{ date: 'x', state: 'NO_GO', stars: 'NO_GO', moon: 'DARK' }]), null);
+});
+
+test('the week strip keeps tonight\'s official road closure when a later evening is selected', async () => {
+  const m = await load();
+  const now = Date.parse('2026-12-26T22:00:00Z');
+  const deps = { road: async () => ({ ok: true, status: 'Closed (ice)', open: false, closed: true }), forecast: async () => null, gfs: async () => hourly('2026-12-26T00:00:00Z', 24 * 9) };
+  const later = await m.buildMaunaKea('2026-12-28', now, deps);
+  assert.equal(later.week[0].date, later.today);
+  assert.equal(later.week[0].state, 'NO_GO', 'tonight stays NO_GO in the strip');
+  assert.notEqual(later.weekBest?.date, later.today, 'a closed tonight is never the best evening');
+});
+
+test('windChillF matches the NWS table', async () => {
+  const m = await load();
+  assert.equal(m.windChillF(0, 25), 19);   // 32 °F, 25 mph
+  assert.equal(m.windChillF(-6.67, 30), 1); // 20 °F, 30 mph
+  assert.equal(m.windChillF(15, 30), 59, 'no wind chill above 50 °F');
 });
 
 test('a far-off date leads with the best nights for stars, not an error', async () => {

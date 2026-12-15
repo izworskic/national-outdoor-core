@@ -17,7 +17,7 @@
 <meta name="google-adsense-account" content="ca-pub-8222782620788075">
 <link rel="stylesheet" href="https://national-outdoor-core.vercel.app/assets/breakout-live.css">
 <link rel="stylesheet" href="https://national-outdoor-core.vercel.app/assets/mauna-kea.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://chrisizworski.com/#website","url":"https://chrisizworski.com/","name":"Chris Izworski"},{"@type":"WebApplication","@id":"https://chrisizworski.com/national-tools/mauna-kea-tonight/#app","name":"Mauna Kea Tonight","applicationCategory":"TravelApplication","operatingSystem":"Any","url":"https://chrisizworski.com/national-tools/mauna-kea-tonight/","description":"One call for a Mauna Kea evening: is the summit road open, will the summit and Visitor Station be clear, how bright is the moon, and what to do about it."},{"@type":"WebPage","@id":"https://chrisizworski.com/national-tools/mauna-kea-tonight/#page","url":"https://chrisizworski.com/national-tools/mauna-kea-tonight/","name":"Mauna Kea Tonight","isPartOf":{"@id":"https://chrisizworski.com/#website"},"mainEntity":{"@id":"https://chrisizworski.com/national-tools/mauna-kea-tonight/#app"},"dateModified":"2026-10-22","inLanguage":"en-US"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://chrisizworski.com/#website","url":"https://chrisizworski.com/","name":"Chris Izworski"},{"@type":"WebApplication","@id":"https://chrisizworski.com/national-tools/mauna-kea-tonight/#app","name":"Mauna Kea Tonight","applicationCategory":"TravelApplication","operatingSystem":"Any","url":"https://chrisizworski.com/national-tools/mauna-kea-tonight/","description":"One call for a Mauna Kea evening: is the summit road open, will the summit and Visitor Station be clear, how bright is the moon, and what to do about it."},{"@type":"WebPage","@id":"https://chrisizworski.com/national-tools/mauna-kea-tonight/#page","url":"https://chrisizworski.com/national-tools/mauna-kea-tonight/","name":"Mauna Kea Tonight","isPartOf":{"@id":"https://chrisizworski.com/#website"},"mainEntity":{"@id":"https://chrisizworski.com/national-tools/mauna-kea-tonight/#app"},"dateModified":"2026-12-14","inLanguage":"en-US"}]}</script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-Y5D2V2W7HN"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-Y5D2V2W7HN');</script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8222782620788075" crossorigin="anonymous"></script>
@@ -34,7 +34,7 @@
 <section class="hero">
 <p class="eyebrow">Live destination decision · Mauna Kea, Hawaii Island</p>
 <h1>Mauna Kea Tonight</h1>
-<p class="lede">Should you drive up for sunset and stars? One call from the road, the summit cloud, the wind and the moon.</p>
+<p class="lede">Should you drive up for sunset and stars? One call from the road, the summit cloud, the wind and the moon, judged for the hours visitors can actually use.</p>
 </section>
 
 <section class="live-card" aria-labelledby="mkStatus">
@@ -49,6 +49,10 @@
 <p class="mk-plain" id="mkPlain">Reading the road, the summit sky and the moon.</p>
 <p class="headline" id="mkPlan"></p>
 </div><button class="refresh" id="mkRefresh" type="button">Refresh</button></div>
+<div class="mk-week-wrap" id="mkWeekWrap" hidden>
+<p class="mk-week-head" id="mkWeekHead"></p>
+<div class="mk-week" id="mkWeek" role="list" aria-label="The next seven evenings"></div>
+</div>
 <ul class="mk-reasons" id="mkReasons"></ul>
 <div class="facts" id="mkFacts"></div>
 <p class="fresh" id="mkFresh">Loading source freshness…</p>
@@ -64,7 +68,7 @@
 <p class="method-note" id="mkSunsetMeta"></p>
 </article>
 <article class="panel" id="mk-stars">
-<p class="eyebrow">Half two</p>
+<p class="eyebrow">Half two · dusk to the 9 p.m. close</p>
 <h2>Stars at the Visitor Station</h2>
 <p class="mk-chip" id="mkStarsChip" data-call="">Checking…</p>
 <p id="mkStarsWhy">Waiting for the model.</p>
@@ -82,10 +86,17 @@
 <p class="method-note">The road closes for any ice or snow, sustained winds above 55 mph for an hour or gusts above 65 mph, visibility under 50 feet, or any other unsafe condition. From April through November the weather center rarely updates its road message, so an old &#8220;Open&#8221; is a default, not a reading. Call (808) 935-6268 or ask at the Visitor Information Station before you climb.</p>
 </section>
 
+<section class="panel mk-visit" aria-labelledby="mkVisitHeading">
+<p class="eyebrow">The hours that count</p>
+<h2 id="mkVisitHeading">Sunset up high, stars at the Visitor Station until 9 p.m.</h2>
+<p>The summit closes 30 minutes after sunset and needs four-wheel drive. Stargazing happens at the Onizuka Visitor Information Station at 9,200 feet, which is open 9 a.m. to 9 p.m. every day. Staff give a free sky talk after twilight when the weather and staffing allow; there are no public telescopes in the evening. So this page judges the stars from the time they come out until 9 p.m., not over the whole night.</p>
+<p><a href="https://hilo.hawaii.edu/maunakea/visitor-information/stargazing.php">Visitor Station stargazing and hours</a> · <a href="https://www.google.com/maps/search/?api=1&amp;query=Onizuka+Center+for+International+Astronomy">Find the Visitor Station on Google Maps</a></p>
+</section>
+
 <section class="mk-moon-section" aria-labelledby="mkMoonHead">
 <p class="eyebrow">Plan the nights</p>
-<h2 id="mkMoonHead">How much dark sky each night gives you</h2>
-<p class="section-lede">Cloud is only half of a stargazing night. Each bar is the moon-free hours between the end of astronomical twilight and dawn. Tall means the moon is out of the way. Tap a night to see it. These are exact for any date in the next year.</p>
+<h2 id="mkMoonHead">Which evenings are dark before 9 p.m.</h2>
+<p class="section-lede">Cloud is only half of a stargazing evening. Each bar is the minutes of moon-free dark sky between the stars coming out and the Visitor Station&#8217;s 9 p.m. close. A full bar means the moon is out of the way all evening. Evenings after a full moon are dark early because the moon rises late; evenings before it are bright. Tap a night to see it. These are exact for any date in the next year.</p>
 <div class="mk-nights" id="mkNights" role="list"></div>
 <p class="method-note" id="mkNightsNote"></p>
 </section>
@@ -114,11 +125,11 @@
 <ol class="mk-rules">
 <li><b>Road closed or at risk.</b> The official message says closed, or the model shows winds above the closure limit, or precipitation with the freezing level at or below the summit road. Result: NO-GO.</li>
 <li><b>Sunset at the summit.</b> Judged at sunset from the model&#8217;s humidity at about 14,000 feet and mid-level cloud. Saturated air or rain is NO-GO, damp air or mid cloud is PARTLY, dry and clear is GO. A dry summit over a low cloud deck is called out as an above-the-clouds sunset.</li>
-<li><b>Stars at the Visitor Station.</b> The share of dark hours that look clear: GO at 70 percent or more, PARTLY at 35 percent or more, otherwise NO-GO.</li>
-<li><b>Cross-check.</b> The Maunakea Weather Center forecaster&#8217;s own cloud paragraph is read for fog, precipitation, or dry and stable air. If the forecaster and the model disagree, the answer is CHECK, not a guess.</li>
+<li><b>Stars at the Visitor Station.</b> Judged from the time the stars come out (the sun 12 degrees below the horizon) until the station closes at 9 p.m. The share of model times in that window with dry air at both the summit and the station and no mid-level cloud: GO at 70 percent or more, PARTLY at 35 percent or more, otherwise NO-GO.</li>
+<li><b>Cross-check.</b> The Maunakea Weather Center forecaster&#8217;s own cloud paragraph is read for fog, precipitation, or dry and stable air, and the warning line is shown with the call. If the forecaster and the model disagree, or the forecaster warns of ice, snow or fog on a night the model calls clear, the answer is CHECK, not a guess.</li>
 </ol>
 <div class="mk-thresholds" id="mkThresholds"></div>
-<p class="method-note"><b>Honest limit:</b> the sky thresholds are starting rules. They have not yet been scored against labeled nights the way the Haleakal&#257; sunrise tool was, so confidence never rises above MODERATE. Past a week the weather model runs out, and the tool shows only the exact moon and daylight. The moon is a separate dimension: a clear night can still be washed out, so it is reported next to the call, not folded into it.</p>
+<p class="method-note"><b>Honest limit:</b> the sky thresholds are starting rules. They have not yet been scored against labeled nights the way the Haleakal&#257; sunrise tool was, so confidence never rises above MODERATE. The weather comes from NOAA&#8217;s GFS model at summit level, sampled for four times each evening (sunset, 8:30 p.m., 1 a.m. and 4:30 a.m.) on a roughly 25 km grid, so it describes the air over the mountain, not one parking lot. Past a week the model runs out, and the tool shows only the exact moon and daylight. The moon is a separate dimension: a clear night can still be washed out, so it is reported next to the call, not folded into it.</p>
 </section>
 
 <section class="mk-sources panel" aria-labelledby="mkSrcHead">
@@ -134,7 +145,8 @@
 <article><h3>Can I just go to the Visitor Station and skip the summit?</h3><p>Yes, and most visitors do. The Visitor Information Station at 9,200 feet is where public stargazing happens. The summit is a separate, colder, higher step with its own vehicle and health rules.</p></article>
 <article><h3>Why can the summit be clear when Hilo is pouring?</h3><p>Hawaii&#8217;s trade-wind inversion caps most low cloud around 7,000 to 8,000 feet. The summit usually sits above it, which is why the observatories are there. The tool looks at humidity at summit height, not the cloud percentage at sea level.</p></article>
 <article><h3>What does PARTLY mean?</h3><p>One half of the evening should work and the other should not. The plan line tells you which, and what to decide once you can see the sky from the Visitor Station.</p></article>
-<article><h3>Does a full moon ruin it?</h3><p>It washes out the Milky Way and faint objects, but the moon itself, the planets and bright stars look fine, and the summit sunset is unaffected. The moon bars above show which nights give you real dark sky.</p></article>
+<article><h3>Does a full moon ruin it?</h3><p>It washes out the Milky Way and faint objects, but the moon itself, the planets and bright stars look fine, and the summit sunset is unaffected. For the Visitor Station&#8217;s evening hours the best nights are the week after a full moon through new moon, when the moon rises late or not at all. The bars above show them.</p></article>
+<article><h3>Can I stay after 9 p.m.?</h3><p>The Visitor Station closes at 9 p.m. and the summit closes 30 minutes after sunset, so a dark sky later in the night is not something a visitor can use there. That is why this page judges the stars before 9 p.m.</p></article>
 <article><h3>When is the road closed?</h3><p>Closures cluster in winter, usually from ice or snow, and occasionally for high wind. Check this page and the weather center before leaving.</p></article>
 <article><h3>How far ahead is the weather call good?</h3><p>About a week, and it gets less certain each day. Beyond that the page still shows exact moon and sunset times so you can pick your best night, then come back inside the week.</p></article>
 </div>
@@ -143,7 +155,7 @@
 <section class="network">
 <p class="eyebrow">Hawaii decision tools</p>
 <h2>More live Hawaii planning</h2>
-<div class="network-grid"><a href="/national-tools/haleakala-sunrise/">Haleakal&#257; sunrise weather &amp; clouds</a><a href="/national-tools/kilauea-live/">K&#299;lauea live decision tool</a></div>
+<div class="network-grid"><a href="/national-tools/haleakala-sunrise/">Haleakal&#257; sunrise weather &amp; clouds</a><a href="/national-tools/kilauea-live/">K&#299;lauea live decision tool</a><a href="/national-tools/big-island-beach-day/">Big Island Beach Day</a><a href="/national-tools/kona-manta-ray-night/">Kona manta ray night snorkel</a></div>
 <p class="disclaimer">This is decision support, not a safety system. The Maunakea Rangers and the weather center&#8217;s official road message control. An independent site, not affiliated with the University of Hawaii, the Office of Maunakea Management or any agency.</p>
 </section>
 </main>

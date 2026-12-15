@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Sample NOAA GFS 0.25 degree pressure-level humidity at Hawaii summit points.
+"""Sample NOAA GFS 0.25 degree forecasts at Hawaii summit points.
 
 Reads the target list printed by scripts/hawaii-gfs/targets.mjs, finds the newest GFS run on NOAA's
-Open Data Dissemination bucket on AWS (public domain), downloads only the GRIB messages it needs with
-HTTP range requests (relative humidity at 850, 700 and 600 hPa, geopotential height at 700 hPa), and
-writes one small JSON file. The page reads that file; nothing here runs on Vercel.
+Open Data Dissemination bucket on AWS (public domain), downloads only the GRIB messages each point's
+field list needs with HTTP range requests, and writes one small JSON file. The pages read that file;
+nothing here runs on Vercel.
 
 Usage: build_profile.py TARGETS_JSON OUT_JSON
 """
@@ -18,7 +18,43 @@ import urllib.error
 import urllib.request
 
 BUCKET = "https://noaa-gfs-bdp-pds.s3.amazonaws.com"
-FIELDS = [("RH", "850 mb", "rh850"), ("RH", "700 mb", "rh700"), ("RH", "600 mb", "rh600"), ("HGT", "700 mb", "z700")]
+# Output key -> the GRIB messages (index name "VAR:level") it is built from.
+FIELD_MESSAGES = {
+    "rh850": ["RH:850 mb"],
+    "rh700": ["RH:700 mb"],
+    "rh600": ["RH:600 mb"],
+    "z700": ["HGT:700 mb"],
+    "t600": ["TMP:600 mb"],
+    "wind600": ["UGRD:600 mb", "VGRD:600 mb"],
+    "lcc": ["LCDC:low cloud layer"],
+    "mcc": ["MCDC:middle cloud layer"],
+    "hcc": ["HCDC:high cloud layer"],
+    "prate": ["PRATE:surface"],
+    "frz": ["HGT:0C isotherm"],
+}
+DEFAULT_FIELDS = ["rh850", "rh700", "rh600", "z700"]
+MS_TO_MPH = 2.236936
+
+
+def derive(key: str, raw: dict[str, float]) -> float | None:
+    """Turn raw GRIB values (SI units) into the unit the JSON file promises for each key."""
+    names = FIELD_MESSAGES[key]
+    if any(n not in raw for n in names):
+        return None
+    v = raw[names[0]]
+    if key.startswith("rh"):
+        return round(v, 1)
+    if key in ("z700", "frz"):
+        return round(v)
+    if key == "t600":
+        return round(v - 273.15, 1)
+    if key == "wind600":
+        return round(((raw[names[0]] ** 2 + raw[names[1]] ** 2) ** 0.5) * MS_TO_MPH, 1)
+    if key in ("lcc", "mcc", "hcc"):
+        return round(v)
+    if key == "prate":
+        return round(v * 3600, 2)  # kg m-2 s-1 = mm s-1
+    return round(v, 2)
 MAX_OFFSET_H = 2.0
 UA = "ChrisIzworskiHawaiiGfs/1.0 (+https://chrisizworski.com/national-tools/haleakala-sunrise/)"
 
@@ -103,11 +139,14 @@ def main() -> None:
     points = spec["points"]
     result = {pid: {**p, "gridLat": None, "gridLon": None, "rows": []} for pid, p in points.items()}
     downloaded = 0
+    fields_of = {pid: p.get("fields") or DEFAULT_FIELDS for pid, p in points.items()}
     for fh in sorted(wanted):
         entries = idx_entries(run, fh)
-        row_by_point = {pid: {"time": (run + dt.timedelta(hours=fh)).strftime("%Y-%m-%dT%H:%M:%SZ"), "fh": fh} for pid in wanted[fh]}
-        for var, level, key in FIELDS:
-            match = [i for i, (_, name) in enumerate(entries) if name == f"{var}:{level}"]
+        raw = {pid: {} for pid in wanted[fh]}
+        needed = sorted({m for pid in wanted[fh] for f in fields_of[pid] for m in FIELD_MESSAGES[f]})
+        for name in needed:
+            # The first message with this name is the instantaneous one; averaged copies follow it.
+            match = [i for i, (_, n) in enumerate(entries) if n == name]
             if not match:
                 continue
             i = match[0]
@@ -118,15 +157,22 @@ def main() -> None:
             gid = eccodes.codes_new_from_message(msg)
             try:
                 for pid in wanted[fh]:
+                    if not any(name in FIELD_MESSAGES[f] for f in fields_of[pid]):
+                        continue
                     p = points[pid]
                     near = eccodes.codes_grib_find_nearest(gid, p["lat"], p["lon"] % 360)[0]
-                    value = float(near["value"])
-                    row_by_point[pid][key] = round(value, 1) if key.startswith("rh") else round(value)
+                    raw[pid][name] = float(near["value"])
                     result[pid]["gridLat"] = round(float(near["lat"]), 3)
                     result[pid]["gridLon"] = round(((float(near["lon"]) + 180) % 360) - 180, 3)
             finally:
                 eccodes.codes_release(gid)
-        for pid, row in row_by_point.items():
+        when = (run + dt.timedelta(hours=fh)).strftime("%Y-%m-%dT%H:%M:%SZ")
+        for pid in wanted[fh]:
+            row = {"time": when, "fh": fh}
+            for f in fields_of[pid]:
+                v = derive(f, raw[pid])
+                if v is not None:
+                    row[f] = v
             result[pid]["rows"].append(row)
 
     payload = {
@@ -135,7 +181,7 @@ def main() -> None:
         "license": "U.S. government work, public domain",
         "run": run.strftime("%Y-%m-%dT%H:%M:%SZ"),
         "generatedAt": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "method": "Nearest 0.25 degree grid point, forecast step nearest each target time (hourly to 120 h, then 3-hourly).",
+        "method": "Nearest 0.25 degree grid point, forecast step nearest each target time (hourly to 120 h, then 3-hourly). Instantaneous values; wind from the 600 hPa u and v components.",
         "points": result,
     }
     with open(out_path, "w") as f:

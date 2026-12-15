@@ -32,7 +32,7 @@
       const dots = d.sites.map((s) => `<i class="mn-dot" data-call="${esc(s.decision.state)}" title="${esc(`${s.short}: ${DOT[s.decision.state] || ''}`)}"></i>`).join('');
       const said = d.sites.map((s) => `${s.short} ${DOT[s.decision.state] || ''}`).join(', ');
       const best = data.calmest === d.date && data.nights.length > 1;
-      return `<button type="button" class="bd-day${d.date === picked ? ' on' : ''}" aria-pressed="${d.date === picked}" aria-label="${esc(`${d.label}, ${dateLabel(d.date)}: ${said}${best ? '. Calmest night' : ''}`)}" data-date="${esc(d.date)}"><b>${esc(d.label)}${best ? ' <em class="mn-best">Calmest</em>' : ''}</b><small>${esc(dateLabel(d.date))}</small><span class="mn-dots" aria-hidden="true">${dots}</span></button>`;
+      return `<button type="button" class="bd-day${d.date === picked ? ' on' : ''}" aria-pressed="${d.date === picked}" aria-label="${esc(`${d.label}, ${dateLabel(d.date)}: ${said}${best ? '. Calmest night' : ''}`)}" data-date="${esc(d.date)}"><b>${esc(d.label)}</b><small>${esc(dateLabel(d.date))}${best ? ' <em class="mn-best">Calmest</em>' : ''}</small><span class="mn-dots" aria-hidden="true">${dots}</span></button>`;
     }).join('');
     $('#mnDays').querySelectorAll('.bd-day').forEach((b) => b.addEventListener('click', () => { picked = b.dataset.date; event('manta_night_picked', { days_ahead: data.nights.findIndex((d) => d.date === picked) }); render(); }));
   }

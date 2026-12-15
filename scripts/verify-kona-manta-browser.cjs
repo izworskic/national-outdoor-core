@@ -79,7 +79,7 @@ async function main(){
         need(/NWS forecast grid/.test(src)&&!/Open-Meteo/.test(src),`${d.name}: wind and rain come from NWS`);
         need(await page.locator('.mn-sites-cmp tbody tr').count()===2,`${d.name}: site comparison table`);
         // A-B-A: third night, then back to the first.
-        const third=days.nth(2),thirdLabel=(await third.innerText()).split('\n')[0].replace(/Calmest/i,'').trim();
+        const third=days.nth(2),thirdLabel=(await third.innerText()).split('\n')[0].trim();
         await third.click();
         await page.waitForFunction(()=>document.querySelectorAll('#mnDays button.bd-day')[2]?.getAttribute('aria-pressed')==='true',null,{timeout:15000});
         need((await page.locator('#mnEyebrow').innerText()).toLowerCase().startsWith(thirdLabel.toLowerCase()),`${d.name}: third night labelled (${thirdLabel})`);

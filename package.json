@@ -4,7 +4,9 @@
   "private": false,
   "main": "index.js",
   "exports": {
-    ".": "./index.js"
+    ".": "./index.js",
+    "./observations/v1": "./evidence/observations-v1.js",
+    "./operator/v1": "./evidence/operator-v1.js"
   },
   "scripts": {
     "build": "node scripts/generate-location-pages.mjs && node scripts/generate-breakout-live-pages.mjs && node scripts/generate-california-road-pages.mjs && node scripts/generate-haleakala-sunrise-page.mjs && node scripts/generate-mauna-kea-page.mjs && node scripts/generate-big-island-beach-day-page.mjs && node scripts/generate-kona-manta-ray-night-page.mjs && node scripts/build-kilauea-client.mjs && node scripts/generate-kilauea-episode-watch-page.mjs && node scripts/inject-network-analytics.js",

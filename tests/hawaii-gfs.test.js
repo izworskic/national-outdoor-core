@@ -21,8 +21,9 @@ test('profile file from the 18Z Dec 13 run validates and matches the Open-Meteo 
   assert.equal(d.points.haleakala.gridLon,-156.25);
 });
 
-test('a file older than 30 hours is refused instead of shown as current',()=>{
-  assert.throws(()=>gfs.validateProfileFile(fixture(),RUN+31*3600000),/hours old/);
+test('a file older than 72 hours is refused instead of shown as current',()=>{
+  assert.throws(()=>gfs.validateProfileFile(fixture(),RUN+73*3600000),/hours old/);
+  assert.doesNotThrow(()=>gfs.validateProfileFile(fixture(),RUN+48*3600000),'a two-day-old file still has the nights ahead');
   assert.throws(()=>gfs.validateProfileFile({schema:2},RUN),/unexpected shape/);
 });
 

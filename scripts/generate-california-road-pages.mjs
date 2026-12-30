@@ -13,6 +13,7 @@ const pages=[
  lede:'Bixby Bridge, McWay Falls, the cliff road and Cambria form one of America’s great coastal journeys. But a closure near Lucia can divide the trip. Check official road notes and choose the piece of Highway 1 you actually intend to drive.',
  kicker:'Coastal drive · Monterey to San Luis Obispo County',
  image:'https://commons.wikimedia.org/wiki/Special:FilePath/Bixby_Creek_Bridge%2C_California%2C_USA_-_May_2013.jpg?width=1400',
+ alt:'The Pacific coast at Bixby Creek Bridge in Big Sur',
  caption:'Bixby Creek Bridge on Highway 1 · Photo by Diliff, CC BY-SA 3.0',imagePage:'https://commons.wikimedia.org/wiki/File:Bixby_Creek_Bridge,_California,_USA_-_May_2013.jpg',license:'https://creativecommons.org/licenses/by-sa/3.0/',
  pick:'Which part of Big Sur do you want to drive?',
  interpretation:'Highway 1 is not an interstate. It follows a narrow coastal slope where winter storms, landslides, fires and bridge work can change the journey with little notice. An open road can still have single-lane controls. If the through-drive is interrupted, plan a same-side visit instead of following a map app onto unsuitable mountain backroads.',
@@ -24,6 +25,7 @@ const pages=[
  lede:'The difference between Sonora Pass, Carson Pass and Donner Summit is more than elevation. Some summit roads close seasonally; others stay vital all winter but require chains or close temporarily. Explore the real crossing choices before committing to the drive.',
  kicker:'Mountain road access · California Sierra Nevada',
  image:'https://upload.wikimedia.org/wikipedia/commons/2/2a/Sonora_pass_sunset_2.jpg',
+ alt:'An alpine roadway curving through Sonora Pass at sunset',
  caption:'Sunset over Sonora Pass, CA-108 · Photo by A Silly Person, CC BY-SA 2.0',imagePage:'https://commons.wikimedia.org/wiki/File:Sonora_pass_sunset_2.jpg',license:'https://creativecommons.org/licenses/by-sa/2.0/',
  pick:'Compare the actual passes, not a generic mountain forecast',
  interpretation:'A Caltrans message saying “no restrictions” is not a guarantee that a seasonal pass gate is open. For Yosemite, NPS controls the park crossing. For the other high passes, verify the exact summit closure on Caltrans QuickMap before leaving the last convenient town. Do not treat US-50 or I-80 as interchangeable scenic detours.',
@@ -52,8 +54,8 @@ function page(p){
  return '<!doctype html><html lang="en"><head>'+
  '<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+
  '<title>'+esc(p.title)+'</title><meta name="description" content="'+esc(p.description)+'"><link rel="canonical" href="'+u+'"><meta name="robots" content="index,follow,max-image-preview:large">'+
- '<meta property="og:type" content="website"><meta property="og:title" content="'+esc(p.title.split(' | ')[0])+'"><meta property="og:description" content="'+esc(p.description)+'"><meta property="og:url" content="'+u+'"><meta property="og:image" content="'+esc(p.image)+'">'+
- '<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="'+esc(p.title.split(' | ')[0])+'"><meta name="twitter:description" content="'+esc(p.description)+'">'+
+ '<meta property="og:type" content="website"><meta property="og:title" content="'+esc(p.title.split(' | ')[0])+'"><meta property="og:description" content="'+esc(p.description)+'"><meta property="og:url" content="'+u+'"><meta property="og:image" content="'+esc(p.image)+'"><meta property="og:image:alt" content="'+esc(p.alt)+'">'+
+ '<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="'+esc(p.title.split(' | ')[0])+'"><meta name="twitter:description" content="'+esc(p.description)+'"><meta name="twitter:image" content="'+esc(p.image)+'"><meta name="twitter:image:alt" content="'+esc(p.alt)+'">'+
  '<script type="application/ld+json">'+schema(p)+'</script>'+
  '<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">'+
  '<link rel="stylesheet" href="'+owner+'/assets/california-roads.css">'+
@@ -62,7 +64,7 @@ function page(p){
  '<body data-california-road="'+p.kind+'"><header class="top"><a href="/">Chris Izworski</a><nav aria-label="Primary"><a href="/tools/">Tools</a><a href="/national-tools/">National Tools</a><a href="/national-tools/tioga-road-status/">Tioga Road</a></nav></header>'+
  '<main class="wrap"><nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/national-tools/">National Tools</a> / '+esc(p.title.split(' | ')[0])+'</nav>'+
  '<section class="hero"><div class="intro"><span class="eyebrow">'+esc(p.kicker)+'</span><h1>'+esc(p.heading)+'</h1><p class="lede">'+esc(p.lede)+'</p></div>'+
- '<figure class="hero-photo"><img src="'+esc(p.image)+'" alt="'+esc(coast?'The Pacific coast at Bixby Creek Bridge in Big Sur':'An alpine roadway curving through Sonora Pass at sunset')+'" fetchpriority="high" decoding="async"><figcaption>'+esc(p.caption)+' · <a target="_blank" rel="noopener" href="'+esc(p.imagePage)+'">Photo source</a> · <a target="_blank" rel="noopener" href="'+esc(p.license)+'">License</a></figcaption></figure></section>'+
+ '<figure class="hero-photo"><img src="'+esc(p.image)+'" alt="'+esc(p.alt)+'" fetchpriority="high" decoding="async"><figcaption>'+esc(p.caption)+' · <a target="_blank" rel="noopener" href="'+esc(p.imagePage)+'">Photo source</a> · <a target="_blank" rel="noopener" href="'+esc(p.license)+'">License</a></figcaption></figure></section>'+
  '<section class="panel status-layout" aria-label="Official conditions summary"><div><p class="eyebrow">Official reports and trip consequence</p><h2 class="status-big" id="liveState" aria-live="polite">Checking Caltrans…</h2><p id="liveHeadline">Loading official roadway reports, not guessing from a seasonal calendar.</p><p class="source-metadata" id="liveFresh">Connecting to the source.</p><p id="loadError" class="fine" hidden></p></div><div class="status-actions"><button id="refreshReports" type="button" class="button">Refresh official report</button><a class="button" target="_blank" rel="noopener" href="https://quickmap.dot.ca.gov/">Open Caltrans QuickMap ↗</a><p class="fine">Caltrans highway line: <a href="tel:18004277623">1-800-427-7623</a></p></div></section>'+
  '<div class="section-head"><div><p class="eyebrow">Interactive decision engine</p><h2>'+esc(p.pick)+'</h2><p>Tap a route or place, inspect its evidence, and verify unresolved segments before departure.</p></div></div>'+
  '<div class="tool-grid"><section class="panel">'+controls+'</section>'+
@@ -73,6 +75,7 @@ function page(p){
 }
 for(const p of pages){
  if(p.description.length>158)throw Error(p.slug+' meta description too long');
+ if(!p.alt?.trim())throw Error(p.slug+' photo needs alt text');
  const dir=path.join(root,'public','national-tools',p.slug);fs.mkdirSync(dir,{recursive:true});fs.writeFileSync(path.join(dir,'index.html'),page(p));
 }
 console.log('Generated '+pages.length+' California route decision pages.');

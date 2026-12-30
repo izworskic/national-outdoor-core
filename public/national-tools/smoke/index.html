@@ -15,7 +15,7 @@
 <meta property="og:description" content="Current PM2.5 AQI plus the cleaner modeled outdoor window over the next 48 hours.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://chrisizworski.com/national-tools/smoke/">
-<meta name="twitter:card" content="summary">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="/assets/national-tools.css?v=20260905">
 <link rel="stylesheet" href="./_assets/national-smoke.css?v=20260905-v3">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://chrisizworski.com/#person","name":"Chris Izworski","url":"https://chrisizworski.com/"},{"@type":"WebSite","@id":"https://chrisizworski.com/#website","url":"https://chrisizworski.com/","name":"Chris Izworski","author":{"@id":"https://chrisizworski.com/#person"}},{"@type":"WebApplication","@id":"https://chrisizworski.com/national-tools/smoke/#app","name":"Wildfire Smoke & Outdoor Air Window","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","isAccessibleForFree":true,"url":"https://chrisizworski.com/national-tools/smoke/","description":"A U.S. outdoor-air planning tool combining AirNow PM2.5 AQI, NOAA hourly PM2.5 model guidance and National Weather Service weather context.","dateModified":"2026-09-05","author":{"@id":"https://chrisizworski.com/#person"},"isPartOf":{"@id":"https://chrisizworski.com/#website"}}]}</script>
@@ -23,6 +23,14 @@
 <meta name="twitter:description" content="Current PM2.5 AQI plus the cleaner modeled outdoor window over the next 48 hours.">
 <meta name="google-adsense-account" content="ca-pub-8222782620788075">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8222782620788075" crossorigin="anonymous"></script>
+<meta property="og:image" content="https://upload.wikimedia.org/wikipedia/commons/a/a5/NOAA_smoke_from_fires_carried_east.jpeg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="675">
+<meta property="og:image:alt" content="Satellite view of western wildfire smoke spreading across the United States in September 2020">
+<meta name="twitter:image" content="https://upload.wikimedia.org/wikipedia/commons/a/a5/NOAA_smoke_from_fires_carried_east.jpeg">
+<meta name="twitter:image:alt" content="Satellite view of western wildfire smoke spreading across the United States in September 2020">
+<link rel="alternate" type="application/rss+xml" title="Tools and field guides by Chris Izworski" href="https://chrisizworski.com/tools/feed.xml">
 </head>
 <body>
 <header class="site-head"><div class="head-in"><a class="brand" href="/">Chris Izworski</a><nav class="nav" aria-label="Primary"><a href="/">Home</a><a href="/tools/">Michigan Tools</a><a href="/national-tools/" aria-current="page">U.S. Outdoor Tools</a></nav></div></header>
@@ -48,6 +56,11 @@
     <details class="source-details"><summary>Sources, freshness & what this result means</summary><div id="source-list" class="source-list"></div><p class="truth-note" id="product-truth"></p></details>
   </section>
   <section class="smoke-explain"><h2>Built to answer a decision, not redraw a smoke map</h2><div class="explain-grid"><article><div class="tool-kicker">Now</div><h3>Observed AQI stays official</h3><p>The current PM2.5 AQI and category come from AirNow reporting-area data and are not recalculated or blended into a proprietary AQI.</p></article><article><div class="tool-kicker">Next</div><h3>Hourly guidance finds the window</h3><p>NOAA/NWS hourly PM2.5 model guidance is compared across contiguous 3-hour periods. Lower modeled concentration wins.</p></article><article><div class="tool-kicker">Confidence</div><h3>Missing data lowers certainty</h3><p>A missing model, observation, weather feed or optional fire feed is shown as degraded evidence rather than silently replaced with made-up precision.</p></article></div><p class="health-note">This is an outdoor-planning tool, not medical advice or an official air-quality warning. When AQI is elevated, use AirNow and your local air agency for official health guidance.</p></section>
+<figure data-field-reference style="max-width:34rem;width:90%;margin:2rem auto">
+  <img loading="lazy" decoding="async" width="1200" height="675" style="display:block;width:100%;height:auto" src="https://upload.wikimedia.org/wikipedia/commons/a/a5/NOAA_smoke_from_fires_carried_east.jpeg" alt="Satellite view of western wildfire smoke spreading across the United States in September 2020">
+  <figcaption style="margin:.65rem 0;font:normal .95rem/1.5 system-ui;color:inherit">Satellite view of western wildfire smoke spreading across the United States in September 2020. <a style="color:inherit;text-decoration:underline" href="https://commons.wikimedia.org/wiki/File:NOAA_smoke_from_fires_carried_east.jpeg">National Weather Service</a>.</figcaption>
+  <p style="margin:.85rem 0;font:normal 1rem/1.55 system-ui">Planning a night outside? Compare the air quality forecast with the <a style="color:inherit;text-decoration:underline" href="https://chrisizworski.com/national-tools/aurora/">local northern lights forecast</a>.</p>
+</figure>
 </main>
 <footer class="footer"><div class="footer-in">© 2026 <a href="/">Chris Izworski</a> · Free live tools built from public data.</div></footer>
 <script src="/assets/national-tools.js?v=20260905"></script><script src="./_assets/national-smoke-page.js?v=20260905-v2"></script>

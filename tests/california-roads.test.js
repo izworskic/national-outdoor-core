@@ -85,15 +85,23 @@ test('split Caltrans road-note lines are joined without losing Monterey work det
  assert.match(a.notes[1],/24 hrs a day/);
  assert.doesNotMatch(a.notes.join(' '),/Accessibility/);
 });
-test('road planner previews name the credited photo in both image tags with the same alt text',()=>{
+test('road planners retain the credited photo and description while X publishes a separate, accurately described title card',()=>{
  for(const [slug,alt] of [['big-sur-highway-1','The Pacific coast at Bixby Creek Bridge in Big Sur'],['sierra-pass-status','An alpine roadway curving through Sonora Pass at sunset']]){
   const html=fs.readFileSync('public/national-tools/'+slug+'/index.html','utf8'),head=html.slice(0,html.indexOf('</head>'));
   const one=key=>{const m=[...head.matchAll(new RegExp('<meta (?:property|name)="'+key+'" content="([^"]*)">','g'))];assert.equal(m.length,1,slug+' '+key);return m[0][1];};
   const image=one('og:image');
   assert.match(image,/^https:\/\/(?:commons|upload)\.wikimedia\.org\//);
-  assert.equal(one('twitter:image'),image);
   assert.equal(one('og:image:alt'),alt);
-  assert.equal(one('twitter:image:alt'),alt);
+  if(head.includes('<meta name="creator" content="Chris Izworski">')){
+   const [key, title] = slug === 'big-sur-highway-1'
+    ? ['big-sur-highway-1-closures-drive-planner-329f7c1c','Big Sur Highway 1 Closures &amp; Drive Planner']
+    : ['sierra-nevada-pass-status-crossing-planner-3ea9a04b','Sierra Nevada Pass Status &amp; Crossing Planner'];
+   assert.equal(one('twitter:image'),'https://chrisizworski.com/assets/x-cards/'+key+'-chris-izworski.jpg');
+   assert.equal(one('twitter:image:alt'),title+'. Page by Chris Izworski.');
+  }else{
+   assert.equal(one('twitter:image'),image);
+   assert.equal(one('twitter:image:alt'),alt);
+  }
   assert.equal(one('twitter:card'),'summary_large_image');
   assert.ok(html.includes('<img src="'+image+'" alt="'+alt+'"'),'the page photo and the preview are the same credited picture');
   assert.ok(head.includes('<link rel="canonical" href="https://chrisizworski.com/national-tools/'+slug+'/">'));

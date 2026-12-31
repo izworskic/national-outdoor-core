@@ -16,7 +16,13 @@ test('live destination hub exposes complete social metadata', () => {
   const published = html.includes('<meta name="creator" content="Chris Izworski">');
   const title = 'Live Destination Decisions' + (published ? ' | Chris Izworski' : '');
   const description = summary + (published ? ' By Chris Izworski.' : '');
-  assert.match(html,/name="twitter:card" content="summary"/);
+  if (published) {
+    assert.match(html,/name="twitter:card" content="summary_large_image"/);
+    assert.ok(html.includes('name="twitter:image" content="https://chrisizworski.com/assets/x-cards/live-destination-decisions-d46f17da-chris-izworski.jpg"'));
+    assert.ok(html.includes('name="twitter:image:alt" content="Chris Izworski at a mountain lake landing"'));
+  } else {
+    assert.match(html,/name="twitter:card" content="summary"/);
+  }
   for (const prefix of ['name="twitter:', 'property="og:']) {
     assert.ok(html.includes(prefix + 'title" content="' + title + '"'));
     assert.ok(html.includes(prefix + 'description" content="' + description + '"'));

@@ -14,3 +14,8 @@ test('confidence degrades rather than failing with one family missing', () => { 
 test('decision never calls modeled concentration an AQI forecast', () => { const best=smoke.chooseBestWindow(samples([15,12,8,6,5,5]),3,24,NOW); const result=smoke.decision({observation:{aqi:82},bestWindow:best,trend:{code:'improving',label:'Improving'}}); assert.match(result.explanation,/planning guidance, not an official AQI forecast/i); });
 test('true no-evidence path remains explicit', () => { const conf=smoke.confidence({observation:null,samples:[]}); assert.equal(conf.code,'unavailable'); const result=smoke.decision({observation:null,bestWindow:null,trend:{code:'unknown',label:'Trend uncertain'},confidenceResult:conf}); assert.match(result.explanation,/too limited/i); });
 test('FIRMS CSV parser limits detections by distance', () => { const api=require('../api/national-smoke-window.js')._test; const csv='latitude,longitude,bright_ti4,scan,track,acq_date,acq_time,satellite,instrument,confidence,version,bright_ti5,frp,daynight\n43.70,-84.00,330,0.4,0.4,2026-09-05,1200,N21,VIIRS,n,2.0NRT,300,8.4,D\n35,-100,330,0.4,0.4,2026-09-05,1200,N21,VIIRS,n,2.0NRT,300,5,D'; const rows=api.parseFirmsCsv(csv,43.6,-83.9); assert.equal(rows.length,1); assert.equal(rows[0].satellite,'N21'); });
+
+test('the smoke tool names its maker at the end of the page title', () => {
+  const html = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'public/national-tools/smoke/index.html'), 'utf8');
+  assert.match(html, /<title>Wildfire Smoke Forecast & Best Outdoor Air Window \| Chris Izworski<\/title>/);
+});
